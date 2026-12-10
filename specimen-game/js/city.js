@@ -1,6 +1,6 @@
 // ---------- levels ----------
 // ---------- the surface ----------
-let C={army:0,threat:1,t:0,sp:[],nextCh:12};
+let C={army:0,threat:1,t:0,sp:[],nextCh:12,dna:2,perks:{},dnaFx:0};
 const CIV=[['#b33a3a','#7a2424'],['#3a6fb3','#244a7a'],['#d6b13a','#9a7d22'],['#4a9a5a','#2f6a3c'],['#8a5ab3','#5e3a7d'],['#e07a3a','#a3531f'],['#d8d8d8','#9a9a9a'],['#3a3a3f','#222226']];
 const HAIR=['#3b2a20','#1a1410','#8a5a2a','#d8b860','#7a7a7a','#a33a1a'];
 function mkHum(x,y,t){const c=CIV[Math.random()*CIV.length|0];return{x,y,vx:0,vy:0,t,dir:Math.random()<.5?-1:1,stun:0,alert:0,flee:0,cd:.5,wt:0,flash:0,dead:false,grabbed:false,thrown:false,

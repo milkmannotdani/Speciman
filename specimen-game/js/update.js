@@ -1,7 +1,7 @@
 // ---------- update ----------
-const seen=()=>P.mode==='blob'||(P.mode==='host'&&P.blown);
+const seen=()=>(P.mode==='blob'&&!(P.camo>0))||(P.mode==='host'&&P.blown);
 const tpos=()=>P.mode==='host'?{x:P.host.x,y:P.host.y-5}:{x:P.x,y:P.y};
-function update(dt){time+=dt;mpUpdate(dt);if(L.city&&P){let tx=P.x-W/2;if(!L.wrap)tx=Math.max(0,Math.min(WW-W,tx));else{if(tx-camX>WW/2)camX+=WW;else if(camX-tx>WW/2)camX-=WW}camX+=(tx-camX)*Math.min(1,dt*6)}else camX=0;ptr.x=ptr.sx+camX;ptr.y=ptr.sy;shake=Math.max(0,shake-dt*20);msgT-=dt;
+function update(dt){time+=dt;mpUpdate(dt);updAB(dt);if(AB.wheel)dt*=.25;if(L.city&&P){let tx=P.x-W/2;if(!L.wrap)tx=Math.max(0,Math.min(WW-W,tx));else{if(tx-camX>WW/2)camX+=WW;else if(camX-tx>WW/2)camX-=WW}camX+=(tx-camX)*Math.min(1,dt*6)}else camX=0;ptr.x=ptr.sx+camX;ptr.y=ptr.sy;shake=Math.max(0,shake-dt*20);msgT-=dt;
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
   if(solidAt(p.x,p.y)){if(p.st){sg.fillStyle=p.c;const sx=(p.x-p.vx*dt)|0,sy=(p.y-p.vy*dt)|0;sg.fillRect(sx,sy,p.sz+(Math.random()<.3?1:0),p.sz);if(Math.random()<.12)sg.fillRect(sx,sy,1,2+Math.random()*5|0)}parts.splice(i,1)}
   else if(p.life<=0)parts.splice(i,1)}
@@ -9,6 +9,7 @@ function update(dt){time+=dt;mpUpdate(dt);if(L.city&&P){let tx=P.x-W/2;if(!L.wra
   const nx=v.x+Math.cos(v.a)*st,ny=v.y+Math.sin(v.a)*st;if(!(solidAt(nx,ny)||solidAt(nx+3,ny)||solidAt(nx-3,ny)||solidAt(nx,ny+3)||solidAt(nx,ny-3))){veins.splice(i,1);continue}
   sg.strokeStyle='rgba(120,8,24,.55)';sg.lineWidth=v.w;sg.beginPath();sg.moveTo(v.x,v.y);sg.lineTo(nx,ny);sg.stroke();v.x=nx;v.y=ny;v.left-=st;
   if(Math.random()<dt*3&&veins.length<80)veins.push({x:v.x,y:v.y,a:v.a+(Math.random()<.5?-1:1)*(.5+Math.random()*.6),left:v.left*.6,w:Math.max(.5,v.w*.7)})}
+ if(state==='perks')return;
  if(state==='upgrade'){if(UPG.pick>=0){UPG.t+=dt;if(UPG.t>=1.6){const k=UPG.opts[UPG.pick];UPG=null;state='play';applyUp(k)}}return}
  if(state==='clear'){clearT-=dt;if(clearT<=0&&MP.mode==='race'&&lvi===LV.length-2){MP.st='won';MP.fin=MP.t;state='result';sfx.clear();return}if(clearT<=0){if(lvi+1<LV.length){load(lvi+1,P.bio);state='play'}else state='win'}return}
  if(state!=='play')return;
@@ -25,7 +26,7 @@ function update(dt){time+=dt;mpUpdate(dt);if(L.city&&P){let tx=P.x-W/2;if(!L.wra
   if(!gone)for(const t of tur)if(!t.dead&&Math.hypot(o.x-t.x,o.y-t.y)<(t.r||7)){boomDrone(t);gone=true;break}
   if(gone)globs.splice(i,1)}
  for(let i=puddles.length-1;i>=0;i--){const q=puddles[i];q.t-=dt;if(q.t<=0){puddles.splice(i,1);continue}for(const h of hum)if(!h.dead&&h!==P.host&&!h.grabbed&&Math.abs(h.x-q.x)<6&&Math.abs(h.y+5-q.y)<7)melt(h)}P.pulse=Math.max(0,P.pulse-dt*2.5);P.R+=(Math.min(40,8+Math.min(P.bio,14)*.75+Math.max(0,P.bio-14)*.3+UP.hide*.6)-P.R)*Math.min(1,dt*4);
- updExtra(dt);if(L.city)cityTick(dt);if(L.wrap)wrapAll();
+ updExtra(dt);updPowers(dt);if(L.city)cityTick(dt);if(L.wrap)wrapAll();
  if(P.mode==='blob')updBlob(dt);
  else if(P.mode==='enter'){P.mt+=dt;const h=P.host,mx=h.x+h.dir*1.6,my=h.y-12.6;if(P.mt<.35){const k=P.mt/.35*.7;P.x=P.ex+(mx-P.ex)*k;P.y=P.ey+(my-P.ey)*k}
   if(Math.random()<dt*14)parts.push({x:mx,y:my+1,vx:(Math.random()-.5)*10,vy:10,life:1,c:BC[0],sz:1,st:1});
@@ -40,7 +41,8 @@ function update(dt){time+=dt;mpUpdate(dt);if(L.city&&P){let tx=P.x-W/2;if(!L.wra
   if(h===P.host){if(P.mode==='host')hostCtrl(h,dt);else{h.vx=0;h.vy=Math.min(400,h.vy+650*dt);moveBox(h,2.5,5.5,dt)}continue}
   if(h.grabbed)continue;h.flash-=dt;
   const dx=tp.x-h.x,dy=tp.y-h.y,d=Math.hypot(dx,dy);
-  if(P.mode==='blob'&&Math.hypot(P.x-h.x,P.y-h.y+4)<P.R+3){eat(h);continue}
+  if(P.mode==='blob'&&Math.hypot(P.x-h.x,P.y-h.y+4)<P.R+3+(P.frz>0?10:0)){eat(h);continue}
+  if(h.thrall>0){thrallAI(h,dt);continue}
   h.stun=Math.max(0,h.stun-dt);h.alert=Math.max(0,h.alert-dt);h.flee=Math.max(0,h.flee-dt);
   h.vy=Math.min(400,h.vy+650*dt);const onG=boxHit(h.x,h.y+1,2.5,5.5),ledge=onG&&(!solidAt(h.x+h.dir*5,h.y+8)||solidAt(h.x+h.dir*5,h.y));
   if(h.thrown);else if(h.stun>0)h.vx=0;
@@ -80,7 +82,7 @@ function updBlob(dt){
  const dl=Math.hypot(ix,iy);if(dl>1){ix/=dl;iy/=dl}
  let hold=0;for(const a of P.tn)if(a.g>=1&&Math.hypot(a.x-P.x,a.y-P.y)<42)hold++;
  if(boxHit(P.x,P.y,P.cr+9,P.cr+9)||hold>=2)P.ag=.3;else P.ag=(P.ag||0)-dt;
- const anch=P.ag>0,sp=165*(1+.15*Math.min(UP.speed,12));
+ const anch=P.ag>0,sp=165*(1+.15*Math.min(UP.speed,12))*(P.frz>0?1.6:1);
  if(P.pounce>0){P.vy+=500*dt}else if(anch){const k=Math.min(1,dt*10);P.vx+=(ix*sp-P.vx)*k;P.vy+=(iy*sp-P.vy)*k}else{P.vy=Math.min(340,P.vy+560*dt);P.vx+=(ix*sp-P.vx)*Math.min(1,dt*3)}
  const mr=moveBox(P,P.cr,P.cr,dt);
  if(acidAt(P.x,P.y+P.cr)){if(P.hurt<=0){sparks(P.x,P.y+P.cr,10,'#9cff5a');noise(.3,.2,2000)}hurt();P.vy=-230;P.ag=0}

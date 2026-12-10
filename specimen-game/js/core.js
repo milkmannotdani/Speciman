@@ -3,14 +3,19 @@ const T=12,ROWS=24,W=480,H=ROWS*T;let COLS=40,WW=W,camX=0,GL=[];
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const cnv=()=>{const c=document.createElement('canvas');c.width=WW;c.height=H;return c};
 let lvi=0,VG=null,gibs=[],acid=[],chamber=null,UPG=null,globs=[],puddles=[],L,map,dm,doors,P,hum,tur,bul,parts,veins,eaten,total=0,exit,state='title',time=0,shake=0,msg='',msgT=0,clearT=0,roarFx=null,bg,light,glow,stain,sg,lamps,doorHint=false,glowPts=[];
-const UP={whip:0,acid:0,vortex:0,quills:0,pounce:0,brood:0,armor:0,hide:0,regen:0,reach:0,speed:0,roar:0,tendon:0};
-const DEF={whip:{n:'TENDRIL WHIP',d:'Q: lash a barbed tendril. Knocks staff flat and smashes drones.',c:'#ff5a6e',ab:1},
- vortex:{n:'VORTEX MAW',d:'V (hold): breathe in deep and suck people, drones and remains into your mouth.',c:'#7fd8ff',ab:1},
- quills:{n:'QUILL BURST',d:'G: fire a ring of bone quills that skewer staff and drones.',c:'#efe3cf',ab:1},
- pounce:{n:'POUNCE LIMBS',d:'Z: leap at the cursor and maul whatever you hit.',c:'#ffb26b',ab:1},
- brood:{n:'BROOD SACS',d:'B: birth 3 larvae that crawl after people and kill them.',c:'#e8d070',ab:1},
+const UP={whip:0,acid:0,vortex:0,quills:0,pounce:0,brood:0,harpoon:0,spores:0,camo:0,frenzy:0,parasite:0,armor:0,hide:0,regen:0,reach:0,speed:0,roar:0,tendon:0};
+const DEF={whip:{n:'TENDRIL WHIP',d:'Lash a barbed tendril. Knocks staff flat and smashes drones.',c:'#ff5a6e',ab:1},
+ vortex:{n:'VORTEX MAW',d:'Breathe in deep and suck people and drones into your mouth. Tap E to toggle.',c:'#7fd8ff',ab:1},
+ quills:{n:'QUILL BURST',d:'Fire a ring of bone quills that skewer staff and drones.',c:'#efe3cf',ab:1},
+ pounce:{n:'POUNCE LIMBS',d:'Leap at the cursor and maul whatever you hit.',c:'#ffb26b',ab:1},
+ brood:{n:'BROOD SACS',d:'Birth 3 larvae that crawl after people and kill them.',c:'#e8d070',ab:1},
  armor:{n:'BONE PLATING',d:'Bony plates deflect a quarter of all bullets per level.',c:'#cfc6b8'},
- acid:{n:'ACID BLOOD',d:'X: spray corrosive blood that melts staff and drones.',c:'#9cff5a',ab:1},
+ harpoon:{n:'HARPOON SPINE',d:'Fire a barbed bone spear that skewers someone and reels them in to eat.',c:'#e8dcc8',ab:1},
+ spores:{n:'SPORE SACS',d:'Burst a cloud of spores. Anyone caught in it chokes to death.',c:'#c8d86a',ab:1},
+ camo:{n:'CHROMATOPHORES',d:'Fade almost invisible. The staff lose track of you for a few seconds.',c:'#a08ad8',ab:1},
+ frenzy:{n:'BLOOD FRENZY',d:'Go berserk: faster, wider bite, and every meal heals double.',c:'#ff4a4a',ab:1},
+ parasite:{n:'PARASITE',d:'Spit a parasite: the human becomes a thrall that kills its own, then bursts.',c:'#ff8a3c',ab:1},
+ acid:{n:'ACID BLOOD',d:'Spray corrosive blood that melts staff and drones.',c:'#9cff5a',ab:1},
  hide:{n:'THICK HIDE',d:'+4 max biomass. Heals 2 right away.',c:'#ff9a3c'},regen:{n:'REGROWTH',d:'Lost biomass slowly grows back.',c:'#ff6fd0'},
  reach:{n:'LONG TENDRILS',d:'Tentacle reaches about 30% further.',c:'#c08bff'},speed:{n:'FAST TISSUE',d:'Crawl 15% faster.',c:'#5ad7ff'},
  roar:{n:'SHRIEK GLAND',d:'Roar reaches further and recharges faster.',c:'#ffd24a'},tendon:{n:'IRON SINEW',d:'Reel prey in faster and fling them harder.',c:'#e6e6e6'}};

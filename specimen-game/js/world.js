@@ -1,22 +1,22 @@
 // ---------- loading floors and pre-rendering the background ----------
-function load(i,bio){lvi=i;L=LV[i];COLS=L.cols||40;WW=COLS*T;camX=0;exit=null;if(L.city){L.map=genCity(MP.mode==='surv'&&MP.go?MP.go.seed:(Math.random()*1e9)|0);C={army:0,threat:1,t:0,sp:[],nextCh:12}}map=[];acid=[];dm=[];doors=[];hum=[];tur=[];bul=[];parts=[];veins=[];eaten=0;roarFx=null;doorHint=false;
+function load(i,bio){lvi=i;L=LV[i];COLS=L.cols||40;WW=COLS*T;camX=0;exit=null;if(L.city){L.map=genCity(MP.mode==='surv'&&MP.go?MP.go.seed:(Math.random()*1e9)|0);C={army:0,threat:1,t:0,sp:[],nextCh:12,dna:2,perks:{},dnaFx:0}}map=[];acid=[];dm=[];doors=[];hum=[];tur=[];bul=[];parts=[];veins=[];eaten=0;roarFx=null;doorHint=false;
  for(let y=0;y<ROWS;y++){const row=(L.map[y]||'').padEnd(COLS,'#').slice(0,COLS).split(''),drow=[];
   for(let x=0;x<COLS;x++){const c=row[x],cx=x*T+T/2,cy=y*T+T/2;drow.push(null);
-   if(c==='S')P={x:cx,y:cy,vx:0,vy:0,bio,max:14+4*UP.hide,hurt:0,wc:0,xc:0,qc:0,zc:0,bc:0,vm:1,vo:0,pounce:0,rg:0,whip:null,rc:0,gc:0,sc:0,gr:null,tn:[],tail:[],cr:4,R:8+bio*.75,pulse:0,fa:-1.57,mode:'blob',host:null,mt:0,ex:0,ey:0,blown:false};
+   if(c==='S')P={x:cx,y:cy,vx:0,vy:0,bio,max:14+4*UP.hide,hurt:0,wc:0,xc:0,qc:0,zc:0,bc:0,hc:0,kc:0,tc:0,nc:0,lc:0,camo:0,frz:0,vtog:false,vm:1,vo:0,pounce:0,rg:0,whip:null,rc:0,gc:0,sc:0,gr:null,tn:[],tail:[],cr:4,R:8+bio*.75,pulse:0,fa:-1.57,mode:'blob',host:null,mt:0,ex:0,ey:0,blown:false};
    else if(c==='s'||c==='g')hum.push(mkHum(cx,(y+1)*T-5.6,c));
    else if(c==='T')tur.push({x:cx,y:cy,cd:1.5,a:1.57,dead:false,bob:hash(x,y)*6,hp:2});
    else if(c==='X')exit={x:cx,y:cy};
    if(c==='D'){let d=y>0&&map[y-1][x]==='D'?dm[y-1][x]:null;if(!d){d={x,y,n:0,o:0,t:0};doors.push(d)}d.n++;drow[x]=d}
    else if(c!=='#'&&c!=='A'&&c!==',')row[x]='.';if(c==='A')acid.push({x,y,top:y===0||(L.map[y-1]||'')[x]!=='A'})}
   map.push(row);dm.push(drow)}
- globs=[];puddles=[];chamber=null;gibs=[];quills=[];larvae=[];
+ globs=[];puddles=[];chamber=null;gibs=[];quills=[];larvae=[];clouds=[];spears=[];pods=[];
  if(L.city){for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(map[y][x]!=='#'&&map[y+1][x]==='#'&&map[y-1][x]!=='#')C.sp.push({x:x*T+6,y:(y+1)*T-5.6,street:y===21&&map[y][x]==='.'});
   for(let k=0;k<22;k++){const p=C.sp[Math.random()*C.sp.length|0];if(Math.abs(p.x-P.x)>60)hum.push(mkHum(p.x,p.y,'c'))}
-  let best=null,bs=1e9;for(const p of C.sp){if(p.street)continue;const d=Math.abs(p.x-(P.x+300));if(d<bs){bs=d;best=p}}if(best)chamber={x:best.x,y:best.y+5.6,tx:Math.floor(best.x/T),ty:Math.floor(best.y/T),used:false}}
+  let best=null,bs=1e9;for(const p of C.sp){if(p.street)continue;const d=Math.abs(p.x-(P.x+300));if(d<bs){bs=d;best=p}}}
  else{const sx=Math.floor(P.x/T),sy=Math.floor(P.y/T),B=bfs(sx,sy,99);let mx=0;for(const c of B.q)mx=Math.max(mx,B.D[c]);let best=null,bs=1e9;
   for(const c of B.q){const tx=c%COLS,ty=c/COLS|0;if(ty<1||map[ty][tx]!=='.'||map[ty-1][tx]!=='.'||!wall(tx,ty+1)||B.D[c]<6)continue;if(hum.some(h=>Math.floor(h.x/T)===tx&&Math.abs(h.y-(ty*T+6))<8))continue;
    const sc=Math.abs(B.D[c]-mx*.55)+hash(tx,ty+i)*2;if(sc<bs){bs=sc;best={x:tx*T+6,y:(ty+1)*T,tx,ty,used:false}}}chamber=best}
- stain=cnv();sg=stain.getContext('2d');L.startBio=bio;L.startUP={...UP};L.d0=exit&&P?Math.hypot(P.x-exit.x,P.y-exit.y):1;syncBtns();msg=L.city?'THE SURFACE · DEVOUR EVERYTHING':L.name;msgT=3.5;renderBg()}
+ stain=cnv();sg=stain.getContext('2d');L.startBio=bio;L.startUP={...UP};L.d0=exit&&P?Math.hypot(P.x-exit.x,P.y-exit.y):1;L.sx=P.x;L.sy=P.y;syncBtns();msg=L.city?'THE SURFACE · DEVOUR EVERYTHING':L.name;msgT=3.5;renderBg()}
 const restart=()=>{Object.assign(UP,L.startUP);load(lvi,Math.max(4,L.startBio))};
 
 function renderBg(){bg=cnv();const b=bg.getContext('2d');GL=[];lamps=[];const glows=GL;

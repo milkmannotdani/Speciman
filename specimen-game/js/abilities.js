@@ -2,7 +2,7 @@
 let quills=[],larvae=[];
 const ABB={whip:['bWhip','Q','WHIP'],acid:['bAcid','X','ACID'],vortex:['bVortex','V','SUCK'],quills:['bQuill','G','QUILL'],pounce:['bPounce','Z','LEAP'],brood:['bBrood','B','BROOD']};
 function angDiff(a,b){let d=a-b;return Math.atan2(Math.sin(d),Math.cos(d))}
-function updVortex(dt){const on=UP.vortex&&P.mode==='blob'&&(K.v||GI.vtx)&&P.vm>.02;
+function updVortex(dt){if(P.vtog&&(P.vm<=.02||P.mode!=='blob'))P.vtog=false;const on=UP.vortex&&P.mode==='blob'&&P.vtog&&P.vm>.02;
  if(!on){P.vo=Math.max(0,(P.vo||0)-dt*4);P.vm=Math.min(1,P.vm+dt*.25);return}
  P.vm=Math.max(0,P.vm-dt*.4*Math.pow(.8,lv('vortex')-1));P.vo=Math.min(1,(P.vo||0)+dt*4);const a=aimAngle(),rng=150+P.R+30*(lv('vortex')-1);P.va=a;
  P.vs=(P.vs||0)-dt;if(P.vs<=0){P.vs=.3;noise(.4,.1,300,'lowpass');tone(70,.35,'sine',.05,55)}

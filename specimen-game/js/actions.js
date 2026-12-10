@@ -1,7 +1,7 @@
 // ---------- actions ----------
 function blood(x,y,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.3,life:1+Math.random(),c:BC[i%4],sz:Math.random()<.3?2:1,st:1})}}
 function sparks(x,y,n,c){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*120,vy:-Math.random()*90,life:.3,c:c||'#ffb340',sz:1,st:0})}
-function eat(h){if(L.city&&h.t==='a')C.army++;h.dead=true;h.grabbed=false;eaten++;total++;P.bio=P.bio+1;P.pulse=1;blood(h.x,h.y-4,40,130);shake=3;sfx.eat();
+function eat(h){if(L.city&&h.t==='a')C.army++;dnaGain(h.t==='a'?2:1);h.dead=true;h.grabbed=false;eaten++;total++;P.bio=P.bio+1+(P.frz>0?1:0);P.pulse=1;blood(h.x,h.y-4,40,130);shake=3;sfx.eat();
  if(P.gr&&P.gr.h===h){P.gr=null;P.gc=.3}if(!L.city&&eaten===need()){msg='HATCH UNLOCKED';msgT=2.4;sfx.clear()}}
 function kill(h){if(L.city&&h.t==='a'&&!h.dead)C.army++;h.dead=true;h.grabbed=false;blood(h.x,h.y-4,26,110);sfx.thud();if(P.gr&&P.gr.h===h)P.gr=null}
 function hurt(){if(P.hurt>0||P.mode==='enter'||P.mode==='exit')return;P.bio--;P.hurt=.5;shake=4;blood(P.x,P.y,14,90);sfx.hurt();
@@ -11,7 +11,7 @@ function shoot(x,y,sp,tp,f){const a=Math.atan2(tp.y-y,tp.x-x)+(Math.random()-.5)
 function roar(){if(state!=='play'||P.mode!=='blob'||P.rc>0)return;P.rc=roarCD();shake=7;roarFx={t:0,r:1+.35*UP.roar};sfx.roar();
  for(const h of hum){if(h.dead||h.grabbed)continue;if(Math.hypot(h.x-P.x,h.y-4-P.y)<108*roarFx.r){h.stun=2.6;h.flee=3}}
  for(const t of tur)if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<90*roarFx.r)boomDrone(t)}
-function boomDrone(t){if(t.kind==='heli'&&t.hp>0){t.hp-=3;sparks(t.x,t.y,10);sfx.thud();if(t.hp>0)return}if(L.city)C.army+=t.kind==='heli'?3:1;if(t.kind==='heli'){shake=8;sparks(t.x,t.y,50);sparks(t.x,t.y,30,'#ff6a2a');noise(.8,.4,150,'lowpass')}t.dead=true;sfx.boom();sparks(t.x,t.y,26);sparks(t.x,t.y,10,'#7b8590')}
+function boomDrone(t){if(t.kind==='heli'&&t.hp>0){t.hp-=3;sparks(t.x,t.y,10);sfx.thud();if(t.hp>0)return}if(L.city)C.army+=t.kind==='heli'?3:1;if(t.kind==='heli')dnaGain(3);if(t.kind==='heli'){shake=8;sparks(t.x,t.y,50);sparks(t.x,t.y,30,'#ff6a2a');noise(.8,.4,150,'lowpass')}t.dead=true;sfx.boom();sparks(t.x,t.y,26);sparks(t.x,t.y,10,'#7b8590')}
 function possTarget(){if(P.mode!=='blob')return null;if(P.gr&&P.gr.h)return P.gr.h;let b=null,bd=50;
  for(const h of hum){if(h.dead||h.grabbed||h.stun<=0)continue;const d=Math.hypot(h.x-P.x,h.y-4-P.y);if(d<bd&&los(P.x,P.y,h.x,h.y-4)){bd=d;b=h}}return b}
 function possess(){if(state!=='play')return;if(P.mode==='host'){burst();return}if(P.mode!=='blob')return;
@@ -30,10 +30,10 @@ function rip(h){if(L.city&&h.t==='a')C.army++;h.dead=true;h.grabbed=false;shake=
  const tm={t:h.t,vx:0,wt:0},own={fed:false};for(const[pt,sd]of[['top',1],['bot',-1]])gibs.push({x:h.x,y:h.y-(pt==='top'?8:0),vx:sd*(60+Math.random()*50)*(Math.random()<.5?1:-1),vy:-110-Math.random()*80,rot:0,vr:(Math.random()-.5)*14,part:pt,dir:h.dir,tm,own,rest:false,age:0,held:false});
  if(gibs.length>40)gibs.splice(0,gibs.length-40)}
 function eatGib(b){const i=gibs.indexOf(b);if(i<0)return;gibs.splice(i,1);if(P.gr&&P.gr.gib===b){P.gr=null;P.gc=.25}
- P.bio=P.bio+1;P.pulse=1;shake=Math.max(shake,2);blood(b.x,b.y,24,100);sfx.eat();
- if(!b.own.fed){b.own.fed=true;eaten++;total++;if(!L.city&&eaten===need()){msg='HATCH UNLOCKED';msgT=2.4;sfx.clear()}}}
+ P.bio=P.bio+1+(P.frz>0?1:0);P.pulse=1;shake=Math.max(shake,2);blood(b.x,b.y,24,100);sfx.eat();
+ if(!b.own.fed){b.own.fed=true;eaten++;total++;dnaGain(b.tm.t==='a'?2:1);if(!L.city&&eaten===need()){msg='HATCH UNLOCKED';msgT=2.4;sfx.clear()}}}
 function melt(h){sparks(h.x,h.y-5,16,'#9cff5a');kill(h);sfx.sizzle()}
-function syncBtns(){for(const k in ABB){const b=document.getElementById(ABB[k][0]);if(b)b.hidden=!UP[k]}}
+function syncBtns(){const pb=document.getElementById('bPerk');if(pb)pb.hidden=!(L&&L.city)}
 function openUpgrade(){if(P.gr)endGrab();GI.mouse=GI.key=GI.btn=false;
  const pool=Object.keys(DEF);for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
  let opts=pool.slice(0,3);if(lvi===0&&!UP.vortex&&!UP.whip&&!UP.acid)opts=['vortex','whip','acid'];
