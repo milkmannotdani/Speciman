@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specimen: Breakout</title>
+<meta name="claude:search" content="A low-res reverse-horror action game in the spirit of Carrion. You play a red mass of flesh with fanged maws, orange eyes and a spiked tail that crawls the walls of a dim underground lab, lashes out a tentacle that follows the cursor to grab scientists and guards, roars to stun them, and can slither into a human's mouth to wear them as a disguise and open sealed doors. Purple upgrade chambers offer a choice of three syringes, such as a vortex maw that inhales people, a tendril whip, acid blood, bone quills, pounce limbs, brood sacs or bone plating, and each mutation shows on the creature's body. Solo, or online with a friend using a 4-character room code: race up the ten floors with a vertical progress bar showing both of you, or survive together in a wrap-around city with an arrow pointing to your rival. Ten floors to escape, then an endless city of civilians, soldiers and helicopters to devour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="screen"><div class="frame"><canvas id="c" width="480" height="288" aria-label="Specimen game screen"></canvas></div></div>
+<input id="code" hidden maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code">
+<div id="tr"><claude-share></claude-share><button id="fs" type="button">Full screen</button></div>
+<div class="bar">
+<button class="r" id="bGrab">Hold: tentacle</button><button id="bRoar">Roar</button><button class="a" id="bPos">Possess</button><button class="r" id="bRip">Rip</button><button class="r" id="bWhip" hidden>Whip</button><button id="bVortex" hidden style="color:#7fd8ff;border-color:#1f4a5a">Hold: suck</button><button id="bQuill" hidden>Quills</button><button id="bPounce" hidden style="color:#ffb26b">Pounce</button><button id="bBrood" hidden style="color:#e8d070">Brood</button><button id="bAcid" hidden style="color:#9cff5a;border-color:#2f5a1a">Acid</button><button id="bRe">Restart</button>
+</div>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/city.js"></script>
+<script src="js/abilities.js"></script>
+<script src="js/multiplayer.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/update.js"></script>
+<script src="js/creature.js"></script>
+<script src="js/people.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
