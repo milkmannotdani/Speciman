@@ -2,7 +2,7 @@
 const T=12,ROWS=24,W=480,H=ROWS*T;let COLS=40,WW=W,camX=0,GL=[];
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const cnv=()=>{const c=document.createElement('canvas');c.width=WW;c.height=H;return c};
-let lvi=0,VG=null,gibs=[],acid=[],chamber=null,UPG=null,globs=[],puddles=[],L,map,dm,doors,P,hum,tur,bul,parts,veins,eaten,total=0,exit,state='title',time=0,shake=0,msg='',msgT=0,clearT=0,roarFx=null,bg,light,glow,stain,sg,lamps,doorHint=false,glowPts=[];
+let lvi=0,VG=null,grates=[],grm=[],vents=[],steam=[],debris=[],CS=null,gibs=[],acid=[],chamber=null,UPG=null,globs=[],puddles=[],L,map,dm,doors,P,hum,tur,bul,parts,veins,eaten,total=0,exit,state='title',time=0,shake=0,msg='',msgT=0,clearT=0,roarFx=null,bg,light,glow,stain,sg,lamps,doorHint=false,glowPts=[];
 const UP={whip:0,acid:0,vortex:0,quills:0,pounce:0,brood:0,harpoon:0,spores:0,camo:0,frenzy:0,parasite:0,armor:0,hide:0,regen:0,reach:0,speed:0,roar:0,tendon:0};
 const DEF={whip:{n:'TENDRIL WHIP',d:'Lash a barbed tendril. Knocks staff flat and smashes drones.',c:'#ff5a6e',ab:1},
  vortex:{n:'VORTEX MAW',d:'Breathe in deep and suck people and drones into your mouth. Tap E to toggle.',c:'#7fd8ff',ab:1},
@@ -19,13 +19,13 @@ const DEF={whip:{n:'TENDRIL WHIP',d:'Lash a barbed tendril. Knocks staff flat an
  hide:{n:'THICK HIDE',d:'+4 max biomass. Heals 2 right away.',c:'#ff9a3c'},regen:{n:'REGROWTH',d:'Lost biomass slowly grows back.',c:'#ff6fd0'},
  reach:{n:'LONG TENDRILS',d:'Tentacle reaches about 30% further.',c:'#c08bff'},speed:{n:'FAST TISSUE',d:'Crawl 15% faster.',c:'#5ad7ff'},
  roar:{n:'SHRIEK GLAND',d:'Roar reaches further and recharges faster.',c:'#ffd24a'},tendon:{n:'IRON SINEW',d:'Reel prey in faster and fling them harder.',c:'#e6e6e6'}};
-const need=()=>Math.min(L.quota,eaten+hum.filter(h=>!h.dead).length+new Set(gibs.filter(b=>!b.own.fed).map(b=>b.own)).size);
+const need=()=>Math.min(L.quota,eaten+hum.filter(h=>!h.dead).length+new Set(gibs.filter(b=>b.own&&!b.own.fed).map(b=>b.own)).size);
 const roarCD=()=>Math.max(.6,5*Math.pow(.78,UP.roar));
 const lv=k=>Math.max(1,UP[k]),cdm=k=>Math.pow(.85,lv(k)-1);
 const K={},GI={mouse:false,key:false,btn:false,both:false,rip:false},ptr={sx:W/2,sy:H/2,x:W/2,y:H/2,down:false,seen:false,touch:false};
 const BC=['#9e1029','#6a0818','#c8243c','#4a0510'];
 const wall=(tx,ty)=>tx<0||ty<0||tx>=COLS||ty>=ROWS||map[ty][tx]==='#';
-function solid(tx,ty){if(L&&L.wrap)tx=md(tx,COLS);if(tx<0||ty<0||tx>=COLS||ty>=ROWS)return true;const c=map[ty][tx];return c==='#'||(c==='D'&&dm[ty][tx].o<.8)}
+function solid(tx,ty){if(L&&L.wrap)tx=md(tx,COLS);if(tx<0||ty<0||tx>=COLS||ty>=ROWS)return true;const c=map[ty][tx];return c==='#'||c==='G'||(c==='D'&&dm[ty][tx].o<.8)}
 const solidAt=(x,y)=>solid(Math.floor(x/T),Math.floor(y/T));
 const acidAt=(x,y)=>{const tx=L&&L.wrap?md(Math.floor(x/T),COLS):Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&map[ty][tx]==='A'};
 function boxHit(x,y,hw,hh){for(let ty=Math.floor((y-hh)/T);ty<=Math.floor((y+hh-.01)/T);ty++)for(let tx=Math.floor((x-hw)/T);tx<=Math.floor((x+hw-.01)/T);tx++)if(solid(tx,ty))return true;return false}

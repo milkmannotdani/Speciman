@@ -1,6 +1,6 @@
-// Floor maps, deepest first. # wall, . air, S start, s scientist, g guard, T drone, X exit hatch, D security door, A acid.
-// amb tints a floor's darkness, lampc colours its lamps.
-const LV=[
+// Hand-built floor maps (the left part of some floors). # wall, . air, S start, s scientist, g guard, T drone, X exit hatch, D security door, A acid.
+// The final floor list LV is built at the bottom: hand maps get a generated wing, new floors are fully generated.
+const LV0=[
 {name:'B10 · CONTAINMENT',quota:4,map:[
 '########################################',
 '#......................#...............#',
@@ -252,3 +252,80 @@ const LV=[
 '####...##############.........##########',
 '########################################']},
 {name:'THE SURFACE',quota:1e9,city:true,wrap:true,cols:200,map:null}];
+
+// ---------- floor generator ----------
+// A floor is three bands of rooms (rows 1-6, 8-14, 16-21) joined by openings,
+// climbable shafts, vent grates (G), blast grates (H) and the odd security door.
+// Seeded, so both players in a race get the same map.
+// Extra tiles: G vent grate, H blast grate (both must be broken), V steam vent.
+function lrng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BANDS=[[1,6],[8,14],[16,21]];
+function genFloor(seed,cols,o){const r=lrng(seed),ri=(a,b)=>a+(r()*(b-a+1)|0),m=[];for(let y=0;y<24;y++)m.push(Array(cols).fill('#'));
+ const rooms=[];
+ BANDS.forEach(([t,b],bi)=>{let x=1;while(x<cols-1){let w=ri(7,15);if(cols-1-(x+w)<8)w=cols-1-x;const rm={x0:x,x1:x+w-1,t,b,bi,id:rooms.length};rooms.push(rm);
+  for(let y=t;y<=b;y++)for(let xx=rm.x0;xx<=rm.x1;xx++)m[y][xx]='.';x+=w+1}});
+ const E=[];for(const a of rooms)for(const c of rooms){if(c.id<=a.id)continue;
+  if(a.bi===c.bi&&c.x0===a.x1+2)E.push({a,c,h:1});
+  else if(c.bi===a.bi+1){const lo=Math.max(a.x0,c.x0),hi=Math.min(a.x1,c.x1);if(hi-lo>=3)E.push({a,c,h:0,lo,hi})}}
+ for(let i=E.length-1;i>0;i--){const j=r()*(i+1)|0;[E[i],E[j]]=[E[j],E[i]]}
+ const par=rooms.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+ const exitBand=o.exitBand??(r()<.5?0:2),exitRoom=rooms.filter(q=>q.bi===exitBand).pop();
+ const used=[];for(const e of E){const ra=f(e.a.id),rb=f(e.c.id);if(ra!==rb){par[ra]=rb;e.tree=1;used.push(e)}else if(r()<.3)used.push(e)}
+ for(const e of used){const ex=e.a===exitRoom||e.c===exitRoom;let k=ex?'H':(r()<(o.grates??.2)?'G':'.');
+  if(e.h){const cx=e.a.x1+1,b=e.a.b,t=e.a.t;
+   if(!ex&&!e.tree&&k==='.'&&r()<(o.doors??0))k='D';
+   if(!ex&&k==='G'&&r()<.5){m[t][cx]=m[t+1][cx]='G';e.tiles=[[cx,t],[cx,t+1]]}else{e.tiles=[];for(let y=b-2;y<=b;y++){m[y][cx]=k;e.tiles.push([cx,y])}}}
+  else{const sx=e.lo+ri(1,Math.max(1,e.hi-e.lo-2)),sy=e.a.b+1,v=k==='D'?'.':k;m[sy][sx]=m[sy][sx+1]=v;e.tiles=[[sx,sy],[sx+1,sy]]}}
+ const fl=(x,y)=>m[y][x]==='.'&&m[y+1][x]==='#',out=[],hum=[],startRoom=o.start?rooms.find(q=>q.bi===(o.startBand??2)):null;
+ for(const rm of rooms){const wd=rm.x1-rm.x0+1,ht=rm.b-rm.t+1;
+  if(rm!==exitRoom&&rm!==startRoom&&ht>=6&&r()<(o.water||0)){const dep=ri(2,3);for(let y=rm.b-dep+1;y<=rm.b;y++)for(let x=rm.x0;x<=rm.x1;x++)if(m[y][x]==='.')m[y][x]='W'}
+  if(wd>=10&&ht>=6&&r()<.6){const y=rm.t+(ht/2|0),x=rm.x0+ri(2,wd-7),n=ri(3,5);for(let k=0;k<n;k++)if(m[y][x+k]==='.'&&m[y-1][x+k]==='.'&&m[y+1][x+k]==='.')m[y][x+k]='#'}
+  if(rm!==exitRoom&&r()<(o.acid??.2)){const x=rm.x0+ri(2,Math.max(2,wd-6)),n=ri(2,4);let ok=true;for(let k=0;k<n;k++)if(x+k>rm.x1-2||!fl(x+k,rm.b))ok=false;if(ok)for(let k=0;k<n;k++)m[rm.b][x+k]='A'}
+  if(r()<(o.vents??.25)){const x=rm.x0+ri(2,wd-3);if(fl(x,rm.b))m[rm.b][x]='V'}
+  let n=Math.min(3,ri(0,1)+(wd>11?1:0)+(r()<.3?1:0));for(let k=0;k<n*3&&n>0;k++){const x=rm.x0+ri(1,wd-2);if(fl(x,rm.b)&&m[rm.b-1][x]==='.'){const q=r();m[rm.b][x]=q<(o.flamers||0)?'f':q<(o.flamers||0)+(o.dogs||0)?'k':r()<(o.guards??.2)?'g':r()<(o.hazmat||0)?'z':'s';n--}}
+  if(r()<(o.clones||0)){const x=rm.x0+ri(2,wd-3);if(fl(x,rm.b)&&m[rm.b-1][x]==='.')m[rm.b][x]='m'}
+  if(r()<(o.drones??0)&&ht>=5){const x=rm.x0+ri(2,wd-3);if(m[rm.t+1][x]==='.')m[rm.t+1][x]='T'}}
+ {const rm=exitRoom;for(let x=rm.x1-1;x>rm.x0;x--)if(fl(x,rm.b)){m[rm.b][x]='X';break}}
+ // pipes: pairs of pipe mouths in far-apart rooms (O pairs with O, Q with Q)
+ for(const ch of cols>88?['O','Q']:['O']){const cand=rooms.filter(q=>q!==exitRoom);for(let tries=0;tries<20;tries++){const a=cand[r()*cand.length|0],c=cand[r()*cand.length|0];if(a===c||Math.abs(a.x0-c.x0)<cols/3)continue;
+   const spot=rm=>{for(let k=0;k<12;k++){const x=rm.x0+ri(1,rm.x1-rm.x0-1);if(fl(x,rm.b)&&m[rm.b-1][x]==='.')return x}return-1};const xa=spot(a),xc=spot(c);if(xa>=0&&xc>=0){m[a.b][xa]=ch;m[c.b][xc]=ch;break}}}
+ // a secret room: a dead-end room sealed by a cracked wall (K), with a lore note (N) and biomass vials (B)
+ {const deg=new Map();for(const e of used){deg.set(e.a,(deg.get(e.a)||0)+1);deg.set(e.c,(deg.get(e.c)||0)+1)}
+  let leaves=rooms.filter(q=>deg.get(q)===1&&q!==exitRoom&&q!==startRoom&&q.x1-q.x0>=5);if(!leaves.length)leaves=rooms.filter(q=>q!==exitRoom&&q!==startRoom&&q.x1-q.x0>=5&&!used.some(e=>(e.a===q||e.c===q)&&(e.a===exitRoom||e.c===exitRoom)));
+  if(leaves.length){const rm=leaves[r()*leaves.length|0],es=used.filter(e=>e.a===rm||e.c===rm);
+   if(es.length&&es.every(e=>e.tiles)){for(const e of es)for(const[x,y]of e.tiles)m[y][x]='K';for(let y=rm.t;y<=rm.b;y++)for(let x=rm.x0;x<=rm.x1;x++)if('sgfzkmTVAW'.includes(m[y][x]))m[y][x]='.';
+    let n=0;for(let x=rm.x0+1;x<rm.x1&&n<3;x++)if(fl(x,rm.b)){m[rm.b][x]=n===1?'N':'B';n++;x++}}}}
+ if(o.start){const rm=rooms.find(q=>q.bi===(o.startBand??2));let x=rm.x0+1;while(!fl(x,rm.b)&&x<rm.x1)x++;m[rm.b-1][x]='S';for(let y=rm.t;y<=rm.b;y++)for(let xx=rm.x0;xx<=rm.x0+3;xx++)if('sgT'.includes(m[y][xx]))m[y][xx]='.'}
+ return m}
+function buildFloor(d,i){let m,cols;const seed=9137+i*7919;
+ if(d.h!=null){const H0=LV0[d.h].map.map(s=>s.replace('X','.').split('')),wc=d.wing,w=genFloor(seed,wc,{...d,start:false});
+  m=H0.map((row,y)=>row.concat(w[y]));cols=40+wc;const r=lrng(seed+1),cand=[];
+  for(let y=2;y<23;y++){const inB=BANDS.find(([t,b])=>y-1>=t&&y<=b);if(inB&&!'#DA'.includes(m[y][38])&&!'#DA'.includes(m[y-1][38]))cand.push(y)}
+  const pick=[];while(cand.length&&pick.length<2){const y=cand.splice(r()*cand.length|0,1)[0];if(pick.every(p=>BANDS.findIndex(([t,b])=>p>=t&&p<=b)!==BANDS.findIndex(([t,b])=>y>=t&&y<=b)))pick.push(y)}
+  if(!pick.length){for(let y=1;y<23;y++)if(m[y][38]!=='#'){m[y][39]=m[y][40]=m[y][41]='.';break}}
+  pick.forEach((y,k)=>{const c=k===1&&r()<.6?'G':'.';m[y][39]='.';m[y-1][39]='.';m[y][40]=c;m[y-1][40]=c})}
+ else{m=genFloor(seed,d.cols,{...d,start:true});cols=d.cols}
+ return{...(d.h!=null?LV0[d.h]:{}),...d,map:m.map(r=>r.join('')),cols}}
+const LDEF=[
+ {h:0,name:'B16 · CONTAINMENT',quota:6,wing:44,theme:'lab',guards:.1,drones:0,acid:.1,grates:.25},
+ {clones:.35,hazmat:.4,water:.15,name:'B15 · SPECIMEN TANKS',quota:7,cols:84,theme:'tanks',amb:'#465a5c',lampc:'rgba(150,255,210,.45)',guards:.15,drones:.1,acid:.15},
+ {h:1,hazmat:.3,name:'B14 · CRYO VAULT',quota:8,wing:46,theme:'cryo',guards:.2,drones:.15},
+ {h:2,clones:.15,hazmat:.3,name:'B13 · MORGUE',quota:8,wing:48,theme:'morgue',guards:.2,drones:.15},
+ {dogs:.08,clones:.15,hazmat:.3,water:.45,name:'B12 · SEWER TUNNELS',quota:9,cols:96,theme:'sewer',amb:'#445040',lampc:'rgba(200,230,140,.42)',guards:.25,drones:.15,acid:.5,vents:.4},
+ {h:3,hazmat:.4,dogs:.06,water:.25,name:'B11 · WASTE PROCESSING',quota:9,wing:50,theme:'waste',guards:.25,drones:.2,acid:.35},
+ {h:4,clones:.3,hazmat:.4,dogs:.06,water:.2,name:'B10 · BIOREACTOR',quota:10,wing:50,theme:'bio',guards:.3,drones:.2,acid:.25},
+ {hazmat:.5,dogs:.08,flamers:.05,name:'B9 · QUARANTINE WARD',quota:10,cols:96,theme:'ward',amb:'#575a4c',lampc:'rgba(255,250,210,.45)',guards:.3,drones:.2,acid:.1,doors:.3},
+ {h:5,boss:'warden',dogs:.08,flamers:.06,clones:.15,name:'B8 · RESEARCH LABS',quota:11,wing:56,theme:'lab',guards:.3,drones:.25,doors:.2},
+ {dogs:.1,flamers:.06,water:.25,name:'B7 · HYDROPONICS',quota:11,cols:100,theme:'hydro',amb:'#4a3e5e',lampc:'rgba(220,140,255,.5)',guards:.35,drones:.25,acid:.15},
+ {h:6,flamers:.14,dogs:.08,name:'B6 · INCINERATOR',quota:12,wing:56,theme:'furnace',guards:.35,drones:.3,vents:.5},
+ {flamers:.1,hazmat:.3,dogs:.08,clones:.15,water:.15,name:'B5 · REACTOR CORE',quota:12,cols:104,theme:'reactor',amb:'#3c5058',lampc:'rgba(120,255,240,.45)',guards:.45,drones:.35,acid:.2,vents:.4},
+ {h:7,boss:'mech',flamers:.1,dogs:.12,name:'B4 · ARMORY',quota:13,wing:60,theme:'armory',guards:.5,drones:.35,doors:.2},
+ {h:8,dogs:.12,flamers:.08,name:'B3 · SERVER FARM',quota:13,wing:60,theme:'servers',guards:.45,drones:.4},
+ {dogs:.12,flamers:.1,name:'B2 · OBSERVATION DECK',quota:14,cols:108,theme:'deck',amb:'#3c4460',lampc:'rgba(160,190,255,.45)',guards:.5,drones:.4,acid:.1,doors:.2},
+ {h:9,dogs:.14,flamers:.1,director:1,name:'B1 · SECURITY',quota:15,wing:64,theme:'security',guards:.55,drones:.4,doors:.3}];
+const LV=LDEF.map(buildFloor);LV.push(LV0[LV0.length-1]);
+// Race mode uses six of the floors so a match stays a sensible length.
+const RACE=[0,3,6,9,12,15];
+// Hunter mode's arena: one seeded floor with only scientists to eat.
+const HUNTL=(()=>{const m=genFloor(31337,64,{theme:'lab',guards:0,drones:0,acid:.1,grates:.15,vents:.2,start:true,startBand:2});
+ return{name:'HUNTING GROUND',quota:8,cols:64,map:m.map(r=>r.join('').replace(/[Hk]/g,'.').replace(/g/g,'s')),theme:'lab',hunt:true,amb:'#4a4a58',lampc:'rgba(255,220,180,.45)'}})();

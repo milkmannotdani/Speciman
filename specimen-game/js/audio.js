@@ -12,7 +12,7 @@ function initAudio(){
  m.connect(comp).connect(ac.destination);
  const rv=ac.createConvolver();rv.buffer=impulse(3.2,2.4);const rg=ac.createGain();rg.gain.value=.6;rv.connect(rg).connect(m);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- AU={m,rv,nb,dist:distCurve(30)};startAmbience()}
+ AU={m,rv,nb,dist:distCurve(30)};startAmbience();applySettings()}
 function impulse(sec,decay){const n=ac.sampleRate*sec|0,b=ac.createBuffer(2,n,ac.sampleRate);
  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<ac.sampleRate*.01?i/(ac.sampleRate*.01):1)}return b}
 function distCurve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
@@ -88,3 +88,19 @@ function creak(){if(!ac)return;const t=now();
   if(Math.random()<.5)nz(t+R(1,2),.2,.12,'bandpass',R(200,400),0,3,.95);if(Math.random()<.25)scream(t+R(.5,2),R(380,560),R(.8,1.3),.018)}
  setTimeout(creak,R(6000,16000))}
 function heartbeat(){if(!ac||typeof P==='undefined'||!P||state!=='play'||P.bio>2)return;const t=now();osc(t,.13,.45,'sine',62,40,.1);osc(t+.19,.11,.32,'sine',57,38,.1)}
+
+// ---------- metal, steam and voice sounds ----------
+Object.assign(sfx,{
+ // a struck steel grate: inharmonic partials ringing through the reverb
+ clang(heavy){if(!ac)return;const t=now(),b=heavy?140:260;for(const[m,v]of[[1,.16],[2.76,.1],[5.4,.06],[8.9,.035]])osc(t,heavy?1.1:.6,v,'sine',b*m*R(.98,1.02),b*m*.97,.6,.002);nz(t,.06,.3,'highpass',2500,0,1,.4)},
+ // metal bending under strain
+ creak(heavy){if(!ac)return;const t=now(),f=R(heavy?90:150,heavy?140:260),o=ac.createOscillator(),bp=ac.createBiquadFilter(),gn=ac.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*R(.6,.8),t+.35);bp.type='bandpass';bp.Q.value=14;bp.frequency.value=f*R(5,9);env(gn,t,.04,.16,.32);o.connect(bp).connect(gn).connect(out(.5));o.start(t);o.stop(t+.45)},
+ // a grate ripped out of the wall
+ tear(heavy){if(!ac)return;const t=now();this.creak(heavy);nz(t,.5,.5,'bandpass',1800,400,3,.5,.005);for(let k=0;k<5;k++)this.clang&&osc(t+k*R(.04,.09),.5,.08,'sine',R(300,1200),0,.6,.002);nz(t,.9,.45,'lowpass',900,60,1,.6);if(heavy)osc(t,.8,.4,'sine',60,30,.5)},
+ steam(v){if(!ac)return;const t=now();nz(t,1.2,.22*v,'highpass',3000,1800,.8,.25,.03);nz(t,1.2,.12*v,'bandpass',700,500,1,.3,.05)},
+ // a choked, terrified breath under a plea
+ whimper(fem){if(!ac)return;const t=now();scream(t,fem?R(560,700):R(300,380),R(.35,.5),.035);nz(t+.05,.4,.06,'bandpass',1800,900,2,.3,.05)},
+ // a muffled scream cut off mid-breath
+ choke(){if(!ac)return;const t=now();scream(t,R(450,700),.35,.08);gurgle(t+.2,.6,.2,420,16)}
+});

@@ -2,7 +2,8 @@
 const md=(a,n)=>((a%n)+n)%n;
 function wd(a,b){let d=a-b;if(L&&L.wrap)d=md(d+WW/2,WW)-WW/2;return d}
 function rng32(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const NF=()=>LV.length-1; // floors before the surface
+const NF=()=>RACE.length; // floors in a race
+const ri=()=>Math.max(0,RACE.indexOf(lvi)); // which race floor we are on
 const fmt=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
 const MP={room:null,conn:'wait',mode:null,st:'solo',ready:false,go:null,t:0,rivals:[],gh:{},cd:0,pt:0,fin:null,seen:{},banner:'',bannerT:0};
 // Two network back ends with the same shape (join -> peers/presence/leave):
@@ -18,7 +19,7 @@ function matchRivals(){if(MP.bot)return[{id:'bot',i:0,p:{presence:MP.bot.pres}}]
 const RC=[['#7fd4ff','#1f6aa8','#0a2a48','P2'],['#9dff9a','#2f9a3a','#0b3a14','P3'],['#ffd66a','#b0821f','#3a2a06','P4']];
 function openLobby(mode){audio();MP.mode=mode;MP.want=mode;MP.st='menu';MP.ready=false;MP.go=null;MP.err='';MP.code=null;state='lobby'}
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function enterRoom(code,creator){if(MP.conn!=='on'){MP.err='Online play is not available right now.';return}MP.st='joining';MP.err='';
+function enterRoom(code,creator){MP.creator=!!creator;if(MP.conn!=='on'){MP.err='Online play is not available right now.';return}MP.st='joining';MP.err='';
  (MP.net==='claude'?MP.room.join('spec-'+code.toLowerCase()):p2pRoom(code,creator)).then(nr=>{if(state!=='lobby'){nr.leave().catch(()=>{});return}MP.nr=nr;MP.code=code;MP.st='lobby';MP.ready=false;MP.joinT=0;if(!creator)MP.mode='pending';sendPresence(true)})
   .catch(e=>{const c=(e&&e.code)||'error';if(creator&&c==='taken'&&state==='lobby'){createRoom();return}MP.st='menu';
    MP.err=c==='not-found'?'No room with code '+code+'. Check it and try again.':'Could not '+(creator?'create':'join')+' the room ('+c+'). Try again.'})}
@@ -58,18 +59,17 @@ function lobbyClick(){if(ptr.sx<64&&ptr.sy<30){backToTitle();return}
  if(MP.st==='menu'){const b=lobbyBtnAt(ptr.sx,ptr.sy);if(b===0)createRoom();else if(b===1)joinPrompt()}
  else if(MP.st==='entry'){if(ptr.sy>150&&ptr.sy<176&&Math.abs(ptr.sx-W/2)<60)submitCode()}
  else if(MP.st==='lobby'&&MP.mode!=='pending'){MP.ready=!MP.ready;sendPresence(true)}}
-const MENU=[['1  SOLO','the full escape + city','#ffb24a'],['2  RACE VS','online · room code','#ff8f9b'],['3  SURVIVAL VS','online · room code','#9ff0c0']];
-function menuAt(x,y){for(let i=0;i<3;i++){const bx=W/2-195+i*135;if(x>=bx&&x<=bx+120&&y>=236&&y<=260)return i}return-1}
-function backToTitle(){MP.bot=null;hideCode();if(MP.nr){MP.nr.leave().catch(()=>{});MP.nr=null}MP.code=null;MP.mode=null;MP.st='solo';MP.ready=false;MP.go=null;MP.fin=null;MP.rivals=[];MP.gh={};for(const k in UP)UP[k]=0;total=0;load(0,4);state='title'}
+function backToTitle(){MP.bot=null;hideCode();if(MP.nr){MP.nr.leave().catch(()=>{});MP.nr=null}MP.code=null;MP.mode=null;MP.st='solo';MP.ready=false;MP.go=null;MP.fin=null;MP.rivals=[];MP.gh={};MP.role=null;MP.hbot=null;for(const k in UP)UP[k]=0;total=0;load(0,4);state='title';TP='main'}
 function beginMatch(){for(const k in UP)UP[k]=0;total=0;MP.t=0;MP.fin=null;MP.gh={};MP.seen={};MP.banner='';
- if(MP.mode==='race')load(0,4);else load(LV.length-1,8);state='play';MP.st='play';msg=MP.mode==='race'?'RACE! FIRST TO THE SURFACE WINS':'SURVIVE! LAST ONE STANDING WINS';msgT=3}
-function raceProg(){if(MP.st==='won')return 1;if(!exit)return lvi/NF();const e=Math.min(1,eaten/Math.max(1,need())),d0=L.d0||1,a=1-Math.min(1,Math.hypot(P.x-exit.x,P.y-exit.y)/d0);return Math.min(.999,(lvi+.6*e+.4*Math.max(0,a))/NF())}
+ MP.gift=0;MP.hits=0;MP.bites=0;state='play';MP.st='play';msg={race:'RACE! FIRST TO THE SURFACE WINS',surv:'SURVIVE! LAST ONE STANDING WINS',coop:'ESCAPE TOGETHER',hunt:''}[MP.mode];msgT=3;
+ if(MP.mode==='race')load(RACE[0],4);else if(MP.mode==='coop')load(0,6);else if(MP.mode==='hunt'){MP.role=MP.bot||MP.hbot?'C':(MP.creator?'C':'H');beginHunt()}else load(LV.length-1,8)}
+function raceProg(){if(MP.st==='won')return 1;if(!exit)return ri()/NF();const e=Math.min(1,eaten/Math.max(1,need())),d0=L.d0||1,a=1-Math.min(1,Math.hypot(P.x-exit.x,P.y-exit.y)/d0);return Math.min(.999,(ri()+.6*e+.4*Math.max(0,a))/NF())}
 function sendPresence(force){if(!MP.nr)return;MP.pt-=1/60;if(!force&&MP.pt>0)return;MP.pt=.066;
  const o={g:'spec',mode:MP.mode,st:MP.st,ready:MP.ready,go:MP.go};
- if(MP.mode&&P&&(MP.st==='play'||MP.st==='dead'||MP.st==='won'||MP.st==='lost')){Object.assign(o,{lvl:lvi,x:Math.round(P.x),y:Math.round(P.y),R:Math.round(P.R*10)/10,fa:Math.round(P.fa*100)/100,m:P.mode,bio:P.bio,ate:eaten,t:Math.round((MP.fin??MP.t)*10)/10,prog:MP.mode==='race'?Math.round(raceProg()*1000)/1000:0})}
+ if(MP.mode&&P&&(MP.st==='play'||MP.st==='dead'||MP.st==='won'||MP.st==='lost')){Object.assign(o,{lvl:lvi,x:Math.round(P.x),y:Math.round(P.y),R:Math.round(P.R*10)/10,fa:Math.round(P.fa*100)/100,m:P.mode,bio:P.bio,ate:eaten,t:Math.round((MP.fin??MP.t)*10)/10,prog:MP.mode==='race'?Math.round(raceProg()*1000)/1000:0,role:MP.role||null,hits:MP.hits||0,bites:MP.bites||0,gift:MP.gift||0,down:MP.hdown>0?1:0})}
  o.code=MP.code;MP.nr.presence(o).catch(()=>{})}
 function mpUpdate(dt){if(!MP.mode){return}if(state==='lobby'&&!MP.nr){return}
- if(state==='lobby'&&MP.mode==='pending'&&MP.nr){MP.joinT+=dt;const h=MP.nr.peers().find(p=>!p.sameTab&&p.presence&&p.presence.g==='spec'&&(p.presence.mode==='race'||p.presence.mode==='surv'));if(h)MP.mode=h.presence.mode}
+ if(state==='lobby'&&MP.mode==='pending'&&MP.nr){MP.joinT+=dt;const h=MP.nr.peers().find(p=>!p.sameTab&&p.presence&&p.presence.g==='spec'&&['race','surv','coop','hunt'].includes(p.presence.mode));if(h)MP.mode=h.presence.mode}
  if(state==='lobby'){const os=rivalsHere().filter(p=>p.presence.st==='lobby'||p.presence.st==='count');
   if(MP.st==='lobby'&&MP.ready&&os.length&&os.every(p=>p.presence.ready)){const me=myPeer();if(me){const host=[me,...os.map(p=>p.peer)].sort()[0];
    if(host===me){if(!MP.go)MP.go={seed:(Math.random()*1e9)|0,at:Date.now()};MP.st='count';MP.cd=3;MP.rivals=os.map(p=>p.peer)}
@@ -77,14 +77,17 @@ function mpUpdate(dt){if(!MP.mode){return}if(state==='lobby'&&!MP.nr){return}
   if(MP.st==='count'){MP.cd-=dt;if(MP.cd<=0)beginMatch()}
   sendPresence();return}
  if(state==='title')return;
- if(state==='play'||state==='upgrade'||state==='perks'||state==='clear'||(state==='dead'&&MP.mode==='race')){MP.t+=dt;botUpdate(dt)}
+ if(state==='play'||state==='upgrade'||state==='perks'||state==='clear'||state==='pause'||state==='map'||(state==='dead'&&MP.mode==='race')){MP.t+=dt;botUpdate(dt)}
  if(MP.bot&&MP.mode==='surv'&&MP.st==='dead'&&MP.bot.st==='play'){MP.bot.st='dead';MP.bot.fin=Math.max(MP.bot.t,MP.bot.deathT);botPres()}
  MP.bannerT-=dt;
  for(const r of matchRivals()){const s=r.p&&r.p.presence;if(!s){MP.seen[r.id]=(MP.seen[r.id]||0)+dt;if(MP.seen[r.id]>6&&!MP.seen[r.id+'x']){MP.seen[r.id+'x']=1;MP.banner=RC[r.i%3][3]+' LEFT THE MATCH';MP.bannerT=3}continue}MP.seen[r.id]=0;
   let gh=MP.gh[r.id];if(!gh)gh=MP.gh[r.id]={dx:s.x||0,dy:s.y||0};const tx=s.x||0,ty=s.y||0;if(Math.abs(tx-gh.dx)>(L.wrap?WW/2:200)){gh.dx=tx;gh.dy=ty}gh.dx+=(tx-gh.dx)*Math.min(1,dt*12);gh.dy+=(ty-gh.dy)*Math.min(1,dt*12);
+  coopRecv(r,s);
   if(MP.mode==='race'&&s.st==='won'&&MP.st==='play'){MP.st='lost';state='result'}
   if(MP.mode==='surv'&&s.st==='dead'&&!MP.seen[r.id+'d']){MP.seen[r.id+'d']=1;if(MP.st==='play'){MP.banner=rname(r)+' WAS BROUGHT DOWN · OUTLAST THEM';MP.bannerT=3.5}}}
  if(MP.mode==='surv'&&state==='dead'&&MP.st==='play'){MP.st='dead';MP.fin=MP.t}
+ if(MP.mode==='hunt'&&state==='dead'&&MP.st==='play'){MP.st='dead';MP.fin=MP.t;state='result'}
+ updHunt(dt);
  sendPresence()}
 function survOver(){return MP.st==='dead'&&matchRivals().every(r=>!r.p||r.p.presence.st==='dead')}
 function drawGhost(x,y,s,pal,label){const R=Math.max(6,s.R||10)*(s.m==='host'?.55:1),fa=s.fa||0;g.lineCap='round';
@@ -97,11 +100,11 @@ function drawGhost(x,y,s,pal,label){const R=Math.max(6,s.R||10)*(s.m==='host'?.5
  for(let k=0;k<3;k++){const a=k*2.1+1,ex=x-Math.cos(fa)*R*.2+Math.cos(a)*R*.28,ey=y-R*.15+Math.sin(a)*R*.22,r=R*(k?.08:.13)+.7;g.fillStyle='#020c16';g.beginPath();g.arc(ex,ey,r+.7,0,7);g.fill();g.fillStyle='#eafcff';g.beginPath();g.arc(ex,ey,r,0,7);g.fill();g.fillStyle='#001020';g.fillRect(ex-.4+Math.cos(fa)*r*.3,ey-r*.6,.9,r*1.2)}
  glowPts.push([x,y,R*2.2,'rgba(80,180,255,.2)']);txt(label,x,y-R-16,pal[0],10)}
 function drawRivals(){if(!MP.mode||state==='lobby'||state==='title')return;for(const r of matchRivals()){const s=r.p&&r.p.presence,gh=MP.gh[r.id];if(!s||!gh||s.st==='dead')continue;
- if(MP.mode==='race'&&s.lvl!==lvi)continue;const pal=rpal(r);drawGhost(gh.dx,gh.dy,s,pal,rname(r))}}
-function drawMPHud(){if(!MP.mode||state==='title'||state==='lobby')return;const rs=matchRivals();
+ if((MP.mode==='race'||MP.mode==='coop')&&s.lvl!==lvi)continue;const pal=rpal(r);if(MP.mode==='hunt'){if(MP.role==='H'){if(!huntSees(gh))continue}else{drawHunterGhost(gh.dx,gh.dy,s,pal,rname(r)+' · HUNTER');continue}}drawGhost(gh.dx,gh.dy,s,pal,rname(r))}}
+function drawMPHud(){if(!MP.mode||state==='title'||state==='lobby')return;const rs=matchRivals();coopHud();drawHuntHud();
  if(MP.mode==='race'){const x=W-22,top=34,bot=H-34,len=bot-top;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(x-30,top-14,48,len+28);
   g.strokeStyle='#8a96a3';g.lineWidth=1;g.beginPath();g.moveTo(x,top);g.lineTo(x,bot);g.stroke();
-  const nf=NF();for(let i=0;i<=nf;i++){const y=bot-i/nf*len;g.fillStyle='#8a96a3';g.fillRect(x-3,y,7,1);if(i<nf)txt(LV[i].name.split(' ')[0],x-6,bot-(i+.5)/nf*len-5,'#6a7682',8,'right')}
+  const nf=NF();for(let i=0;i<=nf;i++){const y=bot-i/nf*len;g.fillStyle='#8a96a3';g.fillRect(x-3,y,7,1);if(i<nf)txt(LV[RACE[i]].name.split(' ')[0],x-6,bot-(i+.5)/nf*len-5,'#6a7682',8,'right')}
   g.fillStyle='#ffe066';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?2.2:5;g.lineTo(x+Math.cos(a)*r,top-6+Math.sin(a)*r)}g.fill();
   const mark=(p,col,side,lab)=>{const y=bot-p*len;g.fillStyle=col;g.beginPath();g.moveTo(x+side*2,y);g.lineTo(x+side*8,y-4);g.lineTo(x+side*8,y+4);g.fill();g.beginPath();g.arc(x+side*12,y,3.4,0,7);g.fill();g.fillStyle='#fff';g.fillRect(x+side*12-1,y-1,1,1);g.fillRect(x+side*12+1,y-1,1,1);txt(lab,x+side*12,y+5,col,8)};
   for(const r of rs){const s=r.p&&r.p.presence;if(s)mark(s.prog||0,rpal(r)[0],1,rname(r))}mark(raceProg(),'#ff6b7a',-1,'YOU')}
@@ -114,9 +117,10 @@ function drawMPHud(){if(!MP.mode||state==='title'||state==='lobby')return;const 
     g.fillStyle=pal[1];g.beginPath();g.arc(ex-sd*12,ey,5,0,7);g.fill();g.fillStyle='#eafcff';g.fillRect(ex-sd*12-2,ey-1,1.5,1.5);g.fillRect(ex-sd*12+1,ey-1,1.5,1.5);
     txt(rname(r)+' '+Math.round(Math.abs(dx)/T)+'m',ex-sd*14,ey+8,pal[0],9,sd<0?'left':'right')}}}
  if(MP.bannerT>0)txt(MP.banner,W/2,64,'#7fd4ff',13)}
-function drawLobby(){g.fillStyle='rgba(4,5,7,.88)';g.fillRect(0,0,W,H);const md=MP.mode==='pending'?null:MP.mode,race=md?md==='race':MP.want==='race';
- txt(MP.mode==='pending'?'JOINING ROOM '+MP.code:race?'RACE TO THE SURFACE':'SURVIVE THE SURFACE',W/2,30,race?'#ffb24a':'#9ff0c0',34,'center','Teko,sans-serif');
- txt(MP.mode==='pending'?'Waiting for the room’s host…':race?'Both of you start in containment. First to crawl out of B1 wins.':'Same city, no way out. Whoever lasts longest against the army wins.',W/2,66,'#c9d2d8',11);
+const LOBT={race:['RACE TO THE SURFACE','Both of you start in containment. First to crawl out of B1 wins.','#ffb24a'],surv:['SURVIVE THE SURFACE','Same city, no way out. Whoever lasts longest against the army wins.','#9ff0c0'],coop:['ESCAPE TOGETHER','Same floors, shared meals: throw people into your partner to pass them.','#7fd4ff'],hunt:['HUNTER VS CREATURE','The room creator is the creature; whoever joins hunts it with a jetpack.','#d7a8ff']};
+function drawLobby(){g.fillStyle='rgba(4,5,7,.88)';g.fillRect(0,0,W,H);const md=MP.mode==='pending'?null:MP.mode,lt=LOBT[md||MP.want||'race'];
+ txt(MP.mode==='pending'?'JOINING ROOM '+MP.code:lt[0],W/2,30,lt[2],34,'center','Teko,sans-serif');
+ txt(MP.mode==='pending'?'Waiting for the room’s host…':lt[1],W/2,66,'#c9d2d8',11);
  g.strokeStyle='#3a434c';g.lineWidth=1;g.strokeRect(8.5,8.5,52,18);txt('< BACK',34,12,'#c9d2d8',10);
  if(MP.conn!=='on'){txt(MP.conn==='wait'?'CONNECTING…':'ONLINE PLAY ISN’T AVAILABLE HERE',W/2,112,'#ff8f9b',13);
   txt('Online play needs an internet connection: play on claude.ai (signed in, shared',W/2,138,'#87939d',10);txt('with your friend) or on the GitHub Pages version of the game.',W/2,152,'#87939d',10);drawBotBtn();return}
@@ -135,6 +139,7 @@ function drawLobby(){g.fillStyle='rgba(4,5,7,.88)';g.fillRect(0,0,W,H);const md=
  if(MP.st==='count'){txt(String(Math.ceil(MP.cd)),W/2,196,'#ffe066',52,'center','Teko,sans-serif')}
  else if(MP.mode!=='pending'){g.fillStyle=MP.ready?'#1d4a2a':'#4a1d24';g.fillRect(W/2-90,226,180,22);txt(MP.ready?'READY · CLICK TO CANCEL':'CLICK OR SPACE: READY',W/2,231,MP.ready?'#9ff0c0':'#ffb0b8',11)}}
 function drawResult(){if(!MP.mode)return;const rs=matchRivals();g.fillStyle='rgba(0,0,0,.74)';g.fillRect(0,0,W,H);
+ if(MP.mode==='hunt'){const won=MP.st==='won',cr=MP.role!=='H';txt(won?(cr?'THE CREATURE ESCAPED':'CONTAINED'):(cr?'YOU WERE CONTAINED':'IT GOT AWAY'),W/2,70,won?'#5cf28a':'#ff6b7a',52,'center','Teko,sans-serif');txt((cr?'You ate '+eaten+' and lasted ':'The hunt lasted ')+fmt(MP.fin||MP.t),W/2,136,'#d9e0e5',13);txt('CLICK OR ESC: BACK TO TITLE',W/2,170,'#87939d',11);return}
  if(MP.mode==='race'){const won=MP.st==='won';txt(won?'YOU ESCAPED FIRST':'YOU WERE OUTRUN',W/2,70,won?'#5cf28a':'#ff6b7a',56,'center','Teko,sans-serif');
   txt(won?'Surface reached in '+fmt(MP.fin||MP.t):(rs.map(r=>rname(r)).join(', ')||'Your rival')+' crawled out first. You reached '+LV[lvi].name.split(' ')[0]+'.',W/2,136,'#d9e0e5',13)}
  else{const over=survOver();let best=null;for(const r of rs){const s=r.p&&r.p.presence;if(s&&(!best||s.t>best.t))best={t:s.t||0,n:rname(r)}}

@@ -22,6 +22,7 @@ function updExtra(dt){P.qc-=dt;P.zc-=dt;P.bc-=dt;
   if(!gone&&solidAt(q.x,q.y)){gone=true;const d=Math.hypot(q.vx,q.vy);sg.strokeStyle='#d9ccb8';sg.lineWidth=1;sg.beginPath();sg.moveTo(q.x-q.vx/d*2,q.y-q.vy/d*2);sg.lineTo(q.x-q.vx/d*7,q.y-q.vy/d*7);sg.stroke()}
   if(!gone)for(const h of hum){if(h.dead||h===P.host||h.grabbed)continue;if(Math.abs(q.x-h.x)<4&&q.y>h.y-16&&q.y<h.y+6){kill(h);gone=true;break}}
   if(!gone)for(const t of tur)if(!t.dead&&Math.hypot(q.x-t.x,q.y-t.y)<(t.r||7)){gone=true;sparks(q.x,q.y,4);if(--t.hp<=0){t.hp=0;boomDrone(t)}break}
+  if(!gone){const bb=bossNear(q.x,q.y,1);if(bb){dmgBoss(bb,.5,q.x,q.y);gone=true}}if(!gone)for(const c of clones)if(Math.hypot(q.x-c.x,q.y-c.y)<(c.R||6)){c.bio--;if(c.bio<=0)c.dead=true;gone=true;blood(q.x,q.y,6,50);break}
   if(gone)quills.splice(i,1)}
  for(let i=larvae.length-1;i>=0;i--){const l=larvae[i];l.life-=dt;if(l.life<=0||l.kills>=3||acidAt(l.x,l.y)){blood(l.x,l.y,6,40);larvae.splice(i,1);continue}
   let tg=null,bd=220;for(const h of hum){if(h.dead||h===P.host||h.grabbed)continue;const d=Math.hypot(h.x-l.x,h.y-l.y);if(d<bd){bd=d;tg=h}}
@@ -31,7 +32,9 @@ function updExtra(dt){P.qc-=dt;P.zc-=dt;P.bc-=dt;
   for(const h of hum){if(h.dead||h===P.host||h.grabbed)continue;if(Math.abs(h.x-l.x)<5&&l.y>h.y-16&&l.y<h.y+6){kill(h);l.kills++;l.vy=-150;break}}}
  if(P.pounce>0){P.pounce-=dt;if(Math.random()<dt*40)parts.push({x:P.x,y:P.y,vx:0,vy:0,life:.25,c:'#ff9a6a',sz:2,st:0});
   for(const h of hum)if(!h.dead&&h!==P.host&&!h.grabbed&&Math.hypot(h.x-P.x,h.y-5-P.y)<P.R+9)eat(h);
-  for(const t of tur)if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<P.R+(t.r||7))boomDrone(t)}}
+  for(const t of tur)if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<P.R+(t.r||7))boomDrone(t)
+  {const bb=bossNear(P.x,P.y,P.R);if(bb){dmgBoss(bb,3,P.x,P.y);P.pounce=0;P.vx*=-.5}}
+  if(L.city){const c=carAt(P.x,P.y,P.R);if(c)flipCar(c)}}}
 function drawExtras(){for(const q of quills){const d=Math.hypot(q.vx,q.vy);g.strokeStyle='#efe3cf';g.lineWidth=1.2;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx/d*7,q.y-q.vy/d*7);g.stroke()}
  for(const l of larvae){const f=l.vx<0?-1:1,w=Math.sin(l.wt*.8);g.fillStyle='#3a0610';g.beginPath();g.ellipse(l.x,l.y,4.2,2.6,0,0,7);g.fill();g.fillStyle='#d8b850';g.beginPath();g.ellipse(l.x,l.y-.3,3.4,1.9,w*.1,0,7);g.fill();
   g.fillStyle='#a3162d';for(let k=-2;k<=2;k+=2)g.fillRect(l.x+k,l.y-1.5,1,3);g.fillStyle='#e9cdb9';g.fillRect(l.x+f*3.4,l.y-.5,1.2,1);glowPts.push([l.x+f*2,l.y-1,5,'rgba(255,200,80,.4)'])}

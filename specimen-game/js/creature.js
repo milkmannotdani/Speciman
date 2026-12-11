@@ -39,7 +39,7 @@ function eye(x,y,r,lk,blink){g.fillStyle='#1a0205';g.beginPath();g.arc(x,y,r+.9,
  g.fillStyle='#140100';g.beginPath();g.ellipse(x+lk[0]*r*.3,y+lk[1]*r*.3,Math.max(.5,r*.22),r*.75,0,0,7);g.fill();
  if(r>1.5){g.fillStyle='#fff';g.fillRect(x-r*.45,y-r*.5,1,1)}glowPts.push([x,y,r*3,'rgba(255,140,30,.3)'])}
 function drawCreature(x,y,s){const G=P.gr,sp=Math.hypot(P.vx,P.vy),R=P.R*s*(1+.04*Math.sin(time*4)+P.pulse*.18);if(R<.6)return;const fl=P.hurt>0&&(time*20|0)%2;
- const tw=1+.15*UP.tendon;if(s>=1){drawTail();for(const a of P.tn)tentacle(x,y,x+(a.x-x)*a.g,y+(a.y-y)*a.g,a.ph,Math.max(2,R*.3)*tw,2.5,a.sp,false);mutBehind(x,y,R,P.fa);mutPowersBehind(x,y,R,P.fa);if(G)tentPath(G.path,Math.max(2.5,R*.34)*tw,G.h?.8:1.4,!G.h)}
+ const tw=1+.15*UP.tendon;if(s>=1){drawTail();evoBehind(x,y,R,P.fa);for(const a of P.tn)tentacle(x,y,x+(a.x-x)*a.g,y+(a.y-y)*a.g,a.ph,Math.max(2,R*.3)*tw,2.5,a.sp,false);mutBehind(x,y,R,P.fa);mutPowersBehind(x,y,R,P.fa);if(G)tentPath(G.path,Math.max(2.5,R*.34)*tw,G.h?.8:1.4,!G.h)}
  const ux=sp>1?P.vx/sp:0,uy=sp>1?P.vy/sp:0,st=Math.min(.35,sp/350),Ls=[[0,0,R*.72]],n=Math.min(9,4+(P.bio/2|0));
  for(let i=0;i<n;i++){const a=i*2.39996+Math.sin(time*.9+i)*.5,dd=R*(.42+.18*Math.sin(time*1.4+i*1.7)),rr=R*(.4+.12*Math.sin(time*2.1+i*1.3));
   let ox=Math.cos(a)*dd,oy=Math.sin(a)*dd;const al=ox*ux+oy*uy;ox+=ux*al*st-ux*R*st*.7*(i%2);oy+=uy*al*st-uy*R*st*.7*(i%2);Ls.push([ox,oy,rr])}
@@ -48,7 +48,7 @@ function drawCreature(x,y,s){const G=P.gr,sp=Math.hypot(P.vx,P.vy),R=P.R*s*(1+.0
  g.fillStyle='#d9b6a2';for(let i=1;i<Ls.length;i++){const l=Ls[i],a=Math.atan2(l[1],l[0]),e=l[2],bx=x+l[0]+Math.cos(a)*e*.85,by=y+l[1]+Math.sin(a)*e*.85,Lh=R*.3,pa=a+.5;
   g.beginPath();g.moveTo(bx-Math.sin(a)*1.2,by+Math.cos(a)*1.2);g.lineTo(bx+Math.cos(pa)*Lh,by+Math.sin(pa)*Lh);g.lineTo(bx+Math.sin(a)*1.2,by-Math.cos(a)*1.2);g.fill()}
  g.strokeStyle='rgba(60,0,10,.6)';g.lineWidth=.7;for(let i=0;i<3;i++){const a=i*2.1+time*.2;g.beginPath();g.moveTo(x+Math.cos(a)*R*.2,y+Math.sin(a)*R*.2);g.quadraticCurveTo(x+Math.cos(a+.6)*R*.5,y+Math.sin(a+.6)*R*.5,x+Math.cos(a+.3)*R*.8,y+Math.sin(a+.3)*R*.8);g.stroke()}
- if(s>=1){mutFront(x,y,R,P.fa);mutPowersFront(x,y,R,P.fa)}
+ if(s>=1){mutFront(x,y,R,P.fa);mutPowersFront(x,y,R,P.fa);evoFront(x,y,R,P.fa)}
  let ta=P.fa;if(P.vo>.3)ta=P.va;else if(G){const q=G.path[1]||G;ta=Math.atan2(q.y-y,q.x-x)}else if(sp>20)ta=Math.atan2(P.vy,P.vx);else if(ptr.seen&&!ptr.touch)ta=Math.atan2(ptr.y-y,ptr.x-x);
  P.fa+=Math.atan2(Math.sin(ta-P.fa),Math.cos(ta-P.fa))*.15;
  const open=Math.max(0,Math.min(1,(P.vo||0)*1.2+.15+P.pulse*1.5+(G&&G.h?.8:0)+sp/300+.15*Math.sin(time*5)));

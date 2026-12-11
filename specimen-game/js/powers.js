@@ -10,7 +10,7 @@ const abOwned=()=>AB_ORDER.filter(k=>k==='roar'||UP[k]>0);
 function abCD(k){switch(k){case'roar':return[P.rc,roarCD()];case'whip':return[P.wc,1.1*cdm('whip')];case'acid':return[P.xc,2.5*cdm('acid')];case'vortex':return[P.vtog?0:(1-P.vm)*.999,1];
  case'quills':return[P.qc,3*cdm('quills')];case'pounce':return[P.zc,2.5*cdm('pounce')];case'brood':return[P.bc,8*cdm('brood')];case'harpoon':return[P.tc,2.2*cdm('harpoon')];
  case'spores':return[P.hc,7*cdm('spores')];case'camo':return[P.kc,12*cdm('camo')];case'frenzy':return[P.nc,16*cdm('frenzy')];case'parasite':return[P.lc,9*cdm('parasite')]}return[0,1]}
-function useAbility(){if(state!=='play')return;switch(AB.sel){case'roar':roar();break;case'whip':whip();break;case'acid':spit();break;case'vortex':if(UP.vortex&&P.mode==='blob')P.vtog=!P.vtog;break;
+function useAbility(){if(state!=='play'||MP.role==='H')return;switch(AB.sel){case'roar':roar();break;case'whip':whip();break;case'acid':spit();break;case'vortex':if(UP.vortex&&P.mode==='blob')P.vtog=!P.vtog;break;
  case'quills':quillBurst();break;case'pounce':pounce();break;case'brood':brood();break;case'harpoon':harpoon();break;case'spores':spores();break;case'camo':camo();break;case'frenzy':frenzy();break;case'parasite':parasite();break}}
 function abDown(){if(state!=='play'||AB.down)return;AB.down=true;AB.t=0;AB.wheel=false;AB.src='btn'}
 function wheelDown(){if(state!=='play'||AB.down)return;AB.down=true;AB.t=0;AB.wheel=true;AB.src='q';AB.start=AB.sel;AB.next=.45;if(ac)tone(220,.12,'sine',.06,330)}
@@ -58,12 +58,12 @@ function updPowers(dt){P.hc-=dt;P.kc-=dt;P.tc-=dt;P.nc-=dt;P.lc-=dt;P.camo=Math.
   if(gone)pods.splice(i,1)}}
 // a human with a parasite hunts the nearest other human, then bursts
 function thrallAI(h,dt){h.thrall-=dt;h.vy=Math.min(400,h.vy+650*dt);let tg=null,bd=280;
- for(const o of hum){if(o===h||o.dead||o.thrall>0||o===P.host||o.grabbed)continue;const d=Math.hypot(wd(o.x,h.x),o.y-h.y);if(d<bd){bd=d;tg=o}}
+ for(const o of hum){if(o===h||o.dead||o.thrall>0||o.inf||o===P.host||o.grabbed)continue;const d=Math.hypot(wd(o.x,h.x),o.y-h.y);if(d<bd){bd=d;tg=o}}
  const onG=boxHit(h.x,h.y+1,2.5,5.5);
  if(tg){const dx=wd(tg.x,h.x);h.dir=dx>0?1:-1;h.vx=h.dir*72;if(onG&&(tg.y<h.y-14||Math.random()<dt*.5))h.vy=-235;
-  if(Math.abs(dx)<6&&Math.abs(tg.y-h.y)<12){blood(tg.x,tg.y-8,26,100);kill(tg);h.vy=-140;if(ac)sfx.eat()}}else h.vx*=.9;
+  if(Math.abs(dx)<6&&Math.abs(tg.y-h.y)<12){blood(tg.x,tg.y-8,26,100);if(h.inf&&hum.filter(o=>o.inf&&!o.dead).length<30){infectHuman(tg);sfx.scream()}else kill(tg);h.vy=-140;if(ac)sfx.eat()}}else h.vx*=.9;
  const r=moveBox(h,2.5,5.5,dt);if(r.hx&&onG)h.vy=-245;h.wt+=Math.abs(h.vx)*dt;if(acidAt(h.x,h.y+5)){kill(h);return}
- if(h.thrall<=0){blood(h.x,h.y-8,40,130);sfx.burst();kill(h)}}
+ if(h.thrall<=0&&!h.inf){blood(h.x,h.y-8,40,130);sfx.burst();kill(h)}}
 
 function drawPowers(){
  for(const c of clouds){const a=Math.min(1,c.t/1.2,(c.T-c.t)/.4+.2);for(const p of c.p){const ang=p[0]+time*.25*p[3],x=c.x+Math.cos(ang)*c.r*p[1]*.95,y=c.y+Math.sin(ang)*c.r*p[1]*.6-(c.T-c.t)*3,r=7+6*p[3]+Math.sin(time*2+p[2])*2;
