@@ -46,7 +46,7 @@ function ceilingStuff(b,th){
     for(let x=x0+6;x<x1;x+=20){b.fillStyle='#1c2024';b.fillRect(x,y,2,6)}if(hash(x0,ty)<.4){const vx=x0+((x1-x0)*hash(ty,x0)|0);b.fillStyle='#b23a2a';b.fillRect(vx-2,y+5,5,1);b.fillRect(vx,y+3,1,3)}}
    for(let k=0;k<(x1-x0)/40;k++){if(hash(k+x0,ty)>.35)continue;const cx=x0+hash(ty,k+x0)*(x1-x0),sag=8+hash(k,ty)*18,w2=10+hash(k,x0)*20;b.strokeStyle='#0c0e10';b.lineWidth=1;b.beginPath();b.moveTo(cx,y+1);b.quadraticCurveTo(cx+w2/2,y+sag,cx+w2,y+1);b.stroke()}
    if(hash(x0+5,ty*3+lvi)<.18){const cx=x0+12,on=1;b.fillStyle='#2b2f33';b.fillRect(cx-2,y,5,3);b.fillStyle='#5a1010';b.fillRect(cx-1,y+3,3,2);DECO.push({k:'beacon',x:cx+.5,y:y+4})}
-   if(hash(x1,ty*7+lvi)<.2){const cx=x1-6;b.fillStyle='#1d2126';b.fillRect(cx-1,y,2,3);b.fillStyle='#3a4048';b.fillRect(cx-5,y+3,7,4);b.fillStyle='#101214';b.fillRect(cx-6,y+4,2,2);DECO.push({k:'cam',x:cx-1,y:y+4})}}
+   if(hash(x1,ty*7+lvi)<.11)camSpawn(x1-7,y+4)}
   if(!c)run=0}}}
 function wallStuff(b,th){const deep=.25+.5*lvi/(LV.length-1);
  for(let ty=2;ty<ROWS-2;ty++)for(let tx=1;tx<COLS-1;tx++){if(!air(tx,ty)||!air(tx,ty-1)||!air(tx,ty+1))continue;const h=hash(tx*7+lvi*3,ty*13),x=tx*T,y=ty*T;
@@ -61,10 +61,12 @@ function wallStuff(b,th){const deep=.25+.5*lvi/(LV.length-1);
  if(exit){b.fillStyle='#0c2a14';b.fillRect(exit.x-9,exit.y-26,18,7);b.fillStyle='#5cf28a';b.font='6px "Share Tech Mono",monospace';b.fillText('EXIT',exit.x,exit.y-22.5);GL.push([exit.x,exit.y-23,10,'rgba(90,255,140,.35)'])}}
 function floorProps(b,th){const taken=new Set();const mark=(tx,ty)=>taken.add(tx+','+ty);
  if(exit)mark(Math.floor(exit.x/T),Math.floor(exit.y/T));if(chamber){mark(chamber.tx,chamber.ty);mark(chamber.tx-1,chamber.ty);mark(chamber.tx+1,chamber.ty)}for(const v of vents){mark(Math.floor(v.x/T),Math.floor(v.y/T)-1)}
+ preProps(taken);
  for(let ty=1;ty<ROWS-1;ty++)for(let tx=1;tx<COLS-2;tx++){if(!air(tx,ty)||!wall(tx,ty+1)||map[ty+1][tx]==='G')continue;const h=hash(tx*3+lvi*17,ty*7);if(h>.24)continue;
   const k=th.props[hash(tx,ty+lvi)*th.props.length|0],w=DPW[k],hh=DPH[k];let ok=true;
   for(let x=tx;x<tx+w&&ok;x++){if(!wall(x,ty+1)||map[ty+1][x]==='G'||taken.has(x+','+ty))ok=false;for(let y=ty;y>ty-hh&&ok;y--)if(!air(x,y)||map[y][x]==='D')ok=false}
-  if(!ok)continue;for(let x=tx;x<tx+w;x++)mark(x,ty);PROP[k](b,tx*T,(ty+1)*T,hash(tx,ty));tx+=w}}
+  if(!ok)continue;for(let x=tx;x<tx+w;x++)mark(x,ty);(DYNP[k]&&!L.tut?propDecor:PROP[k])(b,tx*T,(ty+1)*T,hash(tx,ty),k,w,hh);tx+=w}
+ extraProps(b,taken)}
 const PROP={
  desk(b,x,y,r){b.fillStyle='#3a3026';b.fillRect(x+1,y-9,22,2);b.fillStyle='#2a221b';b.fillRect(x+2,y-7,2,7);b.fillRect(x+20,y-7,2,7);b.fillRect(x+13,y-7,7,6);b.fillStyle='#4a3f33';b.fillRect(x+14,y-6,5,1);b.fillRect(x+14,y-4,5,1);
   b.fillStyle='#14181c';b.fillRect(x+4,y-18,10,8);b.fillStyle='#0b3a3a';b.fillRect(x+5,y-17,8,6);b.fillStyle='#202428';b.fillRect(x+8,y-10,2,1);b.fillStyle='#8a929a';b.fillRect(x+4,y-10,9,1);

@@ -313,7 +313,7 @@ const LDEF=[
  {h:2,clones:.15,hazmat:.3,name:'B13 · MORGUE',quota:8,wing:48,theme:'morgue',guards:.2,drones:.15},
  {dogs:.08,clones:.15,hazmat:.3,water:.45,name:'B12 · SEWER TUNNELS',quota:9,cols:96,theme:'sewer',amb:'#445040',lampc:'rgba(200,230,140,.42)',guards:.25,drones:.15,acid:.5,vents:.4},
  {h:3,hazmat:.4,dogs:.06,water:.25,name:'B11 · WASTE PROCESSING',quota:9,wing:50,theme:'waste',guards:.25,drones:.2,acid:.35},
- {h:4,clones:.3,hazmat:.4,dogs:.06,water:.2,name:'B10 · BIOREACTOR',quota:10,wing:50,theme:'bio',guards:.3,drones:.2,acid:.25},
+ {h:4,boss:'subj',clones:.3,hazmat:.4,dogs:.06,water:.2,name:'B10 · BIOREACTOR',quota:10,wing:50,theme:'bio',guards:.3,drones:.2,acid:.25},
  {hazmat:.5,dogs:.08,flamers:.05,name:'B9 · QUARANTINE WARD',quota:10,cols:96,theme:'ward',amb:'#575a4c',lampc:'rgba(255,250,210,.45)',guards:.3,drones:.2,acid:.1,doors:.3},
  {h:5,boss:'warden',dogs:.08,flamers:.06,clones:.15,name:'B8 · RESEARCH LABS',quota:11,wing:56,theme:'lab',guards:.3,drones:.25,doors:.2},
  {dogs:.1,flamers:.06,water:.25,name:'B7 · HYDROPONICS',quota:11,cols:100,theme:'hydro',amb:'#4a3e5e',lampc:'rgba(220,140,255,.5)',guards:.35,drones:.25,acid:.15},

@@ -36,10 +36,10 @@ function drawBuffs(){if(!P||!P.buf)return;let x=8;for(const k in P.buf){const t=
 let SPL=null;
 function splitKey(){if(state!=='play'||P.mode!=='blob'||MP.role)return;
  if(!SPL){if(P.bio<6){msg='TOO SMALL TO SPLIT';msgT=1.4;return}const n=Math.floor(P.bio/2);P.bio-=n;SPL={x:P.x,y:P.y,bio:n,age:0,fa:P.fa,R:P.R*.8};
-  P.vx=-Math.cos(P.fa)*150;P.vy=-180;unlock('split');sfx.burst();blood(P.x,P.y,30,120);msg='SPLIT · X: SWITCH BODIES · TOUCH IT TO MERGE';msgT=3;return}
+  P.vx=-Math.cos(P.fa)*150;P.vy=-180;unlock('split');sfx.burst();blood(P.x,P.y,30,120);msg=kt('SPLIT · {split}: SWITCH BODIES · TOUCH IT TO MERGE');msgT=3;return}
  if(P.gr)endGrab();const t={x:P.x,y:P.y,bio:P.bio};P.x=SPL.x;P.y=SPL.y;P.bio=SPL.bio;SPL.x=t.x;SPL.y=t.y;SPL.bio=t.bio;SPL.age=0;P.vx=P.vy=0;P.tail=[];P.tn=[];P.pulse=.6;sfx.latch();msg='SWITCHED';msgT=.8}
 function updSplit(dt){if(!SPL)return;SPL.age+=dt;SPL.R+=(Math.min(40,8+Math.min(SPL.bio,14)*.75+Math.max(0,SPL.bio-14)*.3)-SPL.R)*Math.min(1,dt*4);SPL.fa+=Math.sin(time*.7)*dt;
  for(const h of hum){if(h.dead||h.grabbed||h===P.host)continue;if(Math.hypot(wd(h.x,SPL.x),h.y-4-SPL.y)<SPL.R+3){hush(h);h.dead=true;eaten++;total++;SPL.bio++;blood(h.x,h.y-4,40,130);sfx.eat();stat('eaten');if(!L.city&&fed()===need()){msg='HATCH UNLOCKED';msgT=2.4;sfx.clear()}}}
  for(let i=bul.length-1;i>=0;i--){const b=bul[i];if(!b.f&&Math.hypot(wd(b.x,SPL.x),b.y-SPL.y)<SPL.R*.8){bul.splice(i,1);SPL.bio--;blood(b.x,b.y,10,90);if(SPL.bio<=0){blood(SPL.x,SPL.y,60,150);SPL=null;msg='YOUR OTHER HALF DIED';msgT=2;return}}}
  if(P.mode==='blob'&&SPL.age>1.2&&Math.hypot(wd(P.x,SPL.x),P.y-SPL.y)<P.R+SPL.R*.6){P.bio+=SPL.bio;SPL=null;P.pulse=1;sfx.eat();msg='MERGED';msgT=1.2}}
-function drawSplit(){if(!SPL)return;drawGhost(SPL.x,SPL.y,{R:SPL.R,fa:SPL.fa,m:'blob'},['#e2485a','#a3162d','#4a0712'],'X: SWITCH · '+SPL.bio)}
+function drawSplit(){if(!SPL)return;drawGhost(SPL.x,SPL.y,{R:SPL.R,fa:SPL.fa,m:'blob'},['#e2485a','#a3162d','#4a0712'],kt('{split}: SWITCH · ')+SPL.bio)}

@@ -80,13 +80,14 @@ function drawPerson(h,part,o){const fm=h.t==='f',hz=h.t==='z',gd=h.t==='g'||h.t=
 function drawHuman(h){if(h.t==='k'){drawDog(h);if(h.alert>0&&!h.grabbed){g.fillStyle='#ffe066';g.fillRect(h.x,h.y-10,1,3)}return}const dir=h.dir||1,host=P.host===h,ent=host&&P.mode==='enter',poss=host&&P.mode==='host',rp=P.rip&&P.rip.h===h?P.rip.t/.25:(P.gr&&P.gr.h===h?Math.min(1,(P.gr.strain||0)/.3)*.5:0);
  const jit=h.grabbed||(host&&P.mode!=='host')?1:0,jx=jit?(Math.random()-.5)*(1.5+rp*3):0,cx=Math.round(h.x),fy=Math.round(h.y+5.6);
  const flail=h.grabbed||h.thrown||ent||(h.flee>0&&Math.abs(h.vx)>2);
- g.save();g.translate(cx+jx,fy);g.scale(dir,1+rp*.25);drawPerson(h,'all',{ent,poss,flail,flash:h.flash>0});g.restore();
+ const pf=h.puff||0,wob=pf?Math.sin(time*42)*pf*.07:0,px=pf?(Math.random()-.5)*pf*1.6:0;
+ g.save();g.translate(cx+jx+px,fy);if(pf){g.translate(0,-10);g.scale(1+pf*1.1+wob,1+pf*.55-wob);g.translate(0,10)}g.scale(dir,1+rp*.25);drawPerson(h,'all',{ent,poss,flail,flash:h.flash>0});puffOverlay(h);g.restore();humOverlay(h,cx,fy,dir);
  if(h.director&&Math.hypot(h.x-P.x,h.y-P.y)<140)txt('DIRECTOR HALLORAN',cx,fy-34,'#ffd24a',8);
  if(poss){glowPts.push([cx+dir*1.5,fy-19.6,5,'rgba(255,40,60,.6)']);if((time*.8)%3<.25){g.fillStyle='#9e1029';g.fillRect(cx+dir*1.5,fy-17.5,1,2)}}
  if(h.flash>0&&h.t==='g')glowPts.push([cx+dir*10,fy-13,14,'rgba(255,200,100,.7)']);
  if(h.stun>0&&!h.grabbed&&!host){const a=time*8;g.fillStyle='#ffe066';g.fillRect(h.x+Math.cos(a)*4,fy-25+Math.sin(a),1,1);g.fillRect(h.x-Math.cos(a)*4,fy-25-Math.sin(a),1,1)}
  else if(!host&&(h.flee>0||(h.alert>0&&(h.t==='g'||h.t==='a')))){g.fillStyle='#ffe066';g.fillRect(cx,fy-28,1,3);g.fillRect(cx,fy-24,1,1)}}
-function drawGib(b){if(b.part==='organ'){drawOrgan(b);return}if(b.part==='corpse'){drawCorpse(b);return}g.save();g.translate(b.x,b.y);g.rotate(b.rot);g.scale(b.dir,1);g.translate(0,b.part==='top'?12.7:5);drawPerson(b.tm,b.part,{});g.restore()}
+function drawGib(b){if(b.part==='cocoon'){drawCocoon(b);return}if(b.part==='organ'){drawOrgan(b);return}if(b.part==='corpse'){drawCorpse(b);return}g.save();g.translate(b.x,b.y);g.rotate(b.rot);g.scale(b.dir,1);g.translate(0,b.part==='top'?12.7:5);drawPerson(b.tm,b.part,{});g.restore()}
 function drawDoor(d){const x=d.x*T,y=d.y*T,h=d.n*T,hc=Math.round(h*(1-d.o));
  g.fillStyle='#101418';g.fillRect(x,y,T,h);g.fillStyle='#3e4851';g.fillRect(x,y,2,h);g.fillRect(x+T-2,y,2,h);
  if(hc>0){const dg=g.createLinearGradient(x,0,x+T,0);dg.addColorStop(0,'#59636d');dg.addColorStop(.5,'#7a858f');dg.addColorStop(1,'#3b434b');g.fillStyle=dg;g.fillRect(x+2,y,T-4,hc);

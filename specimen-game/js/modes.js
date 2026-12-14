@@ -14,7 +14,7 @@ function coopPass(h){if(MP.mode!=='coop'||!h.thrown)return false;for(const r of 
 function coopRecv(r,s){if(MP.mode!=='coop')return;const k='g'+r.id,seen=MP.seen[k]??(s.gift||0);if((s.gift||0)>seen){const n=s.gift-seen;P.bio+=n;eaten+=n;total+=n;P.pulse=1;sfx.eat();MP.banner=rname(r)+' PASSED YOU '+(n>1?n+' MEALS':'A MEAL');MP.bannerT=2.5}MP.seen[k]=s.gift||0}
 // ---------- hunter mode ----------
 function beginHunt(){load(0,10,HUNTL);MP.hits=0;MP.bites=0;MP.ping=0;MP.pingT=3;MP.hdown=0;MP.fuel=1;
- if(MP.role==='H'){const tx=Math.floor(exit.x/T)-3,h=mkHum((tx+.5)*T,exit.y+6-5.6,'a');h.hunterMe=true;hum.push(h);P.host=h;P.mode='host';P.blown=false;P.bio=6;P.max=6;P.hx0=h.x;P.hy0=h.y;msg='HUNT IT · CLICK TO SHOOT · W: JETPACK';msgT=3}
+ if(MP.role==='H'){const tx=Math.floor(exit.x/T)-3,h=mkHum((tx+.5)*T,exit.y+6-5.6,'a');h.hunterMe=true;hum.push(h);P.host=h;P.mode='host';P.blown=false;P.bio=6;P.max=6;P.hx0=h.x;P.hy0=h.y;msg=kt('HUNT IT · CLICK TO SHOOT · {up}: JETPACK');msgT=3}
  else{P.bio=12;msg='EAT 8 AND REACH THE HATCH · 4 MINUTES';msgT=3;if(MP.hbot){MP.hbot={t:0,down:0};spawnBotHunter()}}}
 function spawnBotHunter(){const tx=Math.floor(exit.x/T)-3,h=mkHum((tx+.5)*T,exit.y+6-5.6,'a');h.hunter=true;h.alert=9;hum.push(h);return h}
 function hunterAI(h,dt,tp,d,dx){h.cd-=dt;h.fuel=Math.min(1,(h.fuel??1)+(boxHit(h.x,h.y+1,2.5,5.5)?dt*.6:0));h.dir=dx>0?1:-1;const sees=d<320&&los(h.x,h.y-5,tp.x,tp.y)&&P.mode==='blob';

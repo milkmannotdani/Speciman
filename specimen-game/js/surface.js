@@ -11,7 +11,7 @@ let CARS=[],LMK=[];
 const LMZ=[[44,64,'tower'],[98,122,'stadium'],[148,170,'base']];
 const LMD={tower:{n:'RADIO TOWER',hw:26,h:170},stadium:{n:'STADIUM',hw:120,h:78},base:{n:'ARMY BASE',hw:96,h:44}};
 function initSurface(){CARS=[];LMK=[];if(!L.city)return;for(const[a,b,k]of LMZ)LMK.push({k,x:(a+b)/2*T,hp:60,max:60,fall:-1,sh:0,sp:4,ct:0})}
-const sightK=()=>L&&L.city&&SURF.wx==='fog'?.55:1;
+const sightK=()=>(L&&L.city&&SURF.wx==='fog'?.55:1)*stealthK();
 function dmgLandmark(x,y,amt,r){for(const m of LMK){if(m.fall>=0)continue;const D=LMD[m.k],gy=22*T;if(Math.abs(wd(x,m.x))<D.hw+(r||0)&&y>gy-D.h-(r||0)&&y<gy+4){m.hp-=amt;m.sh=.15;if(m.ct<=0){m.ct=.12;sparks(x,y,6,'#ffd080');sfx.clang(true)}if(m.hp<=0)topple(m)}}}
 function topple(m){m.fall=0;m.hp=0;const D=LMD[m.k];msg=D.n+' DESTROYED';msgT=3;sfx.boom();sfx.tear(true);shake=12;dnaGain(15);if(WI.on)WI.pct=Math.min(100,WI.pct+6);
  for(let i=0;i<70;i++)parts.push({x:m.x+(Math.random()-.5)*D.hw*2,y:22*T-Math.random()*D.h,vx:(Math.random()-.5)*200,vy:-Math.random()*200,life:1.6,c:i%3?'#3a3a40':'#6a6a70',sz:2,st:0});

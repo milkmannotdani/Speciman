@@ -10,7 +10,7 @@ const abOwned=()=>AB_ORDER.filter(k=>k==='roar'||UP[k]>0);
 function abCD(k){switch(k){case'roar':return[P.rc,roarCD()];case'whip':return[P.wc,1.1*cdm('whip')];case'acid':return[P.xc,2.5*cdm('acid')];case'vortex':return[P.vtog?0:(1-P.vm)*.999,1];
  case'quills':return[P.qc,3*cdm('quills')];case'pounce':return[P.zc,2.5*cdm('pounce')];case'brood':return[P.bc,8*cdm('brood')];case'harpoon':return[P.tc,2.2*cdm('harpoon')];
  case'spores':return[P.hc,7*cdm('spores')];case'camo':return[P.kc,12*cdm('camo')];case'frenzy':return[P.nc,16*cdm('frenzy')];case'parasite':return[P.lc,9*cdm('parasite')]}return[0,1]}
-function useAbility(){if(state!=='play'||MP.role==='H')return;switch(AB.sel){case'roar':roar();break;case'whip':whip();break;case'acid':spit();break;case'vortex':if(UP.vortex&&P.mode==='blob')P.vtog=!P.vtog;break;
+function useAbility(){if(state!=='play'||MP.role==='H')return;if(inflateKey())return;switch(AB.sel){case'roar':roar();break;case'whip':whip();break;case'acid':spit();break;case'vortex':if(UP.vortex&&P.mode==='blob')P.vtog=!P.vtog;break;
  case'quills':quillBurst();break;case'pounce':pounce();break;case'brood':brood();break;case'harpoon':harpoon();break;case'spores':spores();break;case'camo':camo();break;case'frenzy':frenzy();break;case'parasite':parasite();break}}
 function abDown(){if(state!=='play'||AB.down)return;AB.down=true;AB.t=0;AB.wheel=false;AB.src='btn'}
 function wheelDown(){if(state!=='play'||AB.down)return;AB.down=true;AB.t=0;AB.wheel=true;AB.src='q';AB.start=AB.sel;AB.next=.45;if(ac)tone(220,.12,'sine',.06,330)}

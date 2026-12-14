@@ -3,29 +3,31 @@
 // Vent grates (G) are light; blast grates (H, sealing the exit room) are heavy.
 // Break them by yanking with the tentacle, smashing or throwing people into
 // them, whipping, pouncing, spitting acid or shooting them while disguised.
-function initGrates(heavy,cracks){grates=[];grm=[];for(let y=0;y<ROWS;y++)grm.push(Array(COLS).fill(null));const hv=new Set(heavy),ck=new Set(cracks||[]);
+function initGrates(heavy,cracks,glass){grates=[];grm=[];for(let y=0;y<ROWS;y++)grm.push(Array(COLS).fill(null));const hv=new Set(heavy),ck=new Set(cracks||[]),gs=new Set(glass||[]);
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(map[y][x]!=='G'||grm[y][x])continue;
   const gr={tiles:[],heavy:false,hp:0,max:0,sh:0,ct:0,yank:0},q=[[x,y]];grm[y][x]=gr;
-  while(q.length){const[tx,ty]=q.pop();gr.tiles.push([tx,ty]);if(hv.has(tx+','+ty))gr.heavy=true;if(ck.has(tx+','+ty))gr.crack=true;
+  while(q.length){const[tx,ty]=q.pop();gr.tiles.push([tx,ty]);if(hv.has(tx+','+ty))gr.heavy=true;if(ck.has(tx+','+ty))gr.crack=true;if(gs.has(tx+','+ty))gr.glass=true;
    for(const[dx,dy]of NB){const nx=tx+dx,ny=ty+dy;if(nx<0||ny<0||nx>=COLS||ny>=ROWS||map[ny][nx]!=='G'||grm[ny][nx])continue;grm[ny][nx]=gr;q.push([nx,ny])}}
   const xs=gr.tiles.map(t=>t[0]),ys=gr.tiles.map(t=>t[1]);gr.x0=Math.min(...xs)*T;gr.y0=Math.min(...ys)*T;gr.x1=(Math.max(...xs)+1)*T;gr.y1=(Math.max(...ys)+1)*T;
-  gr.vert=gr.y1-gr.y0>=gr.x1-gr.x0;gr.max=gr.hp=gr.heavy?7:gr.crack?3.2:2.4;gr.cx=(gr.x0+gr.x1)/2;gr.cy=(gr.y0+gr.y1)/2;grates.push(gr)}}
+  gr.vert=gr.y1-gr.y0>=gr.x1-gr.x0;gr.max=gr.hp=gr.heavy?7:gr.crack?3.2:gr.glass?.6:2.4;gr.cx=(gr.x0+gr.x1)/2;gr.cy=(gr.y0+gr.y1)/2;grates.push(gr)}}
 const grateAt=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&grm[ty]?grm[ty][tx]:null};
 const grateDist=(gr,x,y)=>Math.hypot(Math.max(gr.x0-x,0,x-gr.x1),Math.max(gr.y0-y,0,y-gr.y1));
 function nearGrate(x,y,r){let b=null,bd=r;for(const gr of grates){const d=grateDist(gr,x,y);if(d<bd){bd=d;b=gr}}return b}
 function hitGrate(gr,amt,x,y){if(!gr||gr.hp<=0)return;gr.hp-=amt*(gr.heavy?.6:1);gr.sh=Math.max(gr.sh,.22);
- if(gr.ct<=0){gr.ct=.12;sparks(x,y,6,'#ffd080');sfx.clang(gr.heavy)}if(gr.hp<=0)breakGrate(gr,x,y,false)}
+ if(gr.ct<=0){gr.ct=.12;if(gr.glass){sparks(x,y,5,'#e8f6ff');if(ac)sfx.glass(.3)}else{sparks(x,y,6,'#ffd080');sfx.clang(gr.heavy)}}if(gr.hp<=0)breakGrate(gr,x,y,false)}
 function dmgGrateNear(x,y,amt,r){const gr=nearGrate(x,y,r||9);if(gr)hitGrate(gr,amt,x,y);return gr}
 function breakGrate(gr,fx,fy,pulled){gr.hp=0;stat('grates');const i=grates.indexOf(gr);if(i>=0)grates.splice(i,1);
  for(const[tx,ty]of gr.tiles){map[ty][tx]='.';grm[ty][tx]=null}
+ if(gr.glass){const w=gr.x1-gr.x0,h=gr.y1-gr.y0;for(let k=0;k<50;k++)parts.push({x:gr.x0+Math.random()*w,y:gr.y0+Math.random()*h,vx:(Math.random()-.5)*170+(gr.cx-fx>0?60:-60),vy:-Math.random()*120,life:1.1,c:k%3?'#cfe8ff':'#ffffff',sz:Math.random()<.3?2:1,st:k%4===0});
+  if(ac)sfx.glass(1.1);FS.glass++;noiseAt(gr.cx,gr.cy,190,'glass');heat(4,gr.cx,gr.cy);msg='GLASS SHATTERED';msgT=1;if(P.gr&&P.gr.gt===gr){P.gr=null;P.gc=.3}return}
  const cx=gr.cx,cy=gr.cy;let ux=cx-fx,uy=cy-fy;const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;if(pulled){ux=-ux;uy=-uy}
- const sp=pulled?300:220;if(gr.crack){for(let k=0;k<40;k++)parts.push({x:cx+(Math.random()-.5)*(gr.x1-gr.x0),y:cy+(Math.random()-.5)*(gr.y1-gr.y0),vx:(Math.random()-.5)*160,vy:-Math.random()*140,life:1.2,c:k%2?'#3a434c':'#22282e',sz:2,st:0})}else debris.push({x:cx,y:cy,vx:ux*sp+(Math.random()-.5)*60,vy:uy*sp-120,rot:0,vr:(Math.random()-.5)*14,w:gr.x1-gr.x0,h:gr.y1-gr.y0,heavy:gr.heavy,vert:gr.vert,t:0,rest:false});
+ const sp=pulled?300:220;if(gr.crack){for(let k=0;k<40;k++)parts.push({x:cx+(Math.random()-.5)*(gr.x1-gr.x0),y:cy+(Math.random()-.5)*(gr.y1-gr.y0),vx:(Math.random()-.5)*160,vy:-Math.random()*140,life:1.2,c:k%2?'#3a434c':'#22282e',sz:2,st:0})}else grateObj(gr,ux*sp+(Math.random()-.5)*60,uy*sp-120);
  sparks(cx,cy,gr.heavy?40:22,'#ffd080');sparks(cx,cy,16,'#8a96a3');for(let k=0;k<14;k++)parts.push({x:cx+(Math.random()-.5)*(gr.x1-gr.x0),y:cy+(Math.random()-.5)*(gr.y1-gr.y0),vx:(Math.random()-.5)*60,vy:-Math.random()*40,life:.9,c:'#5a5f66',sz:1,st:0});
  sg.fillStyle='#2a3036';for(const[tx,ty]of gr.tiles){const x=tx*T,y=ty*T;if(gr.vert){sg.fillRect(x+1,y,2,2+(hash(tx,ty)*3|0));sg.fillRect(x+T-3,y+T-3,2,3)}else{sg.fillRect(x,y+1,2+(hash(tx,ty)*3|0),2);sg.fillRect(x+T-4,y+T-3,3,2)}}
  shake=Math.max(shake,gr.heavy?9:5);sfx.tear(gr.heavy);msg=gr.crack?'THE WALL CRUMBLES · A SECRET ROOM':gr.heavy?'BLAST GRATE TORN OPEN':'GRATE TORN OFF';msgT=1.6;
  if(P.gr&&P.gr.gt===gr){P.gr=null;P.gc=.3}}
 // the tentacle latches onto a grate it reaches; yank (shake the mouse, pull away) to tear it off
-function grateLatch(G,tx,ty){if(G.h||G.gib||G.gt)return false;const gr=nearGrate(G.x,G.y,6);if(!gr||grateDist(gr,tx,ty)>16)return false;
+function grateLatch(G,tx,ty){if(G.h||G.gib||G.gt||G.ob)return false;const gr=nearGrate(G.x,G.y,6);if(!gr)return false;if(gr.glass){hitGrate(gr,1,G.x,G.y);return false}if(grateDist(gr,tx,ty)>16)return false;
  G.gt=gr;G.gx=Math.max(gr.x0+1,Math.min(gr.x1-1,G.x));G.gy=Math.max(gr.y0+1,Math.min(gr.y1-1,G.y));sfx.latch();sfx.clang(gr.heavy);return true}
 function grateYank(G,dt){const gr=G.gt;if(gr.hp<=0||grates.indexOf(gr)<0){P.gr=null;P.gc=.2;return}
  const path=pathTo(G.gx,G.gy),Lp=plen(path);if(Lp>G.lim*1.2){P.gr=null;P.gc=.3;return}
@@ -60,7 +62,7 @@ function drawGrateBars(x,y,w,h,vert,heavy,dmg,seed){const fr=heavy?'#4a535c':'#3
  if(heavy){for(let i=0;i<(vert?h:w);i+=4){g.fillStyle=(i/4)%2?'#16181a':'#d9b52c';if(vert){g.fillRect(x,y+i,2,2);g.fillRect(x+w-2,y+i+2,2,2)}else{g.fillRect(x+i,y,2,2);g.fillRect(x+i+2,y+h-2,2,2)}}}}
 function drawCrack(gr,j){const dmg=1-gr.hp/gr.max;for(const[tx,ty]of gr.tiles){const x=tx*T+j,y=ty*T;g.fillStyle='#0d1013';g.fillRect(x,y,T,T);g.fillStyle='#12161a';g.fillRect(x+(hash(tx,ty)*8|0),y+(hash(ty,tx)*8|0),3,2)}
  g.strokeStyle='rgba(120,130,140,'+(.35+dmg*.5)+')';g.lineWidth=.7;g.beginPath();const cx=gr.cx+j,cy=gr.cy;g.moveTo(cx-2,gr.y0+1);g.lineTo(cx+1,cy-3);g.lineTo(cx-2,cy+2);g.lineTo(cx+2,gr.y1-1);g.moveTo(cx+1,cy-3);g.lineTo(cx+4,cy-6);if(dmg>.3){g.moveTo(cx-2,cy+2);g.lineTo(cx-5,cy+5)}g.stroke()}
-function drawGrates(){for(const gr of grates){const dmg=1-gr.hp/gr.max,j=gr.sh>0?(Math.random()-.5)*(1.2+gr.yank*1.5):0,w=gr.x1-gr.x0,h=gr.y1-gr.y0;if(gr.crack){drawCrack(gr,j);if(state==='play'&&P.mode==='blob'&&grateDist(gr,P.x,P.y)<36)txt('CRACKED WALL',gr.cx,gr.y0-14,'#87939d',9);continue}
+function drawGrates(){for(const gr of grates){const dmg=1-gr.hp/gr.max,j=gr.sh>0?(Math.random()-.5)*(1.2+gr.yank*1.5):0,w=gr.x1-gr.x0,h=gr.y1-gr.y0;if(gr.glass){drawGlass(gr,j);continue}if(gr.crack){drawCrack(gr,j);if(state==='play'&&P.mode==='blob'&&grateDist(gr,P.x,P.y)<36)txt('CRACKED WALL',gr.cx,gr.y0-14,'#87939d',9);continue}
   drawGrateBars(gr.x0+j,gr.y0+j*.5,w,h,gr.vert,gr.heavy,dmg,gr.tiles[0][0]+gr.tiles[0][1]*7);
   if(gr.heavy){const on=(time*2|0)%2;g.fillStyle=on?'#ff3b4e':'#5a1018';const lx=gr.vert?gr.cx:gr.x0+4,ly=gr.vert?gr.y0-3:gr.cy;g.fillRect(lx-1,ly-1,3,2);if(on)glowPts.push([lx,ly,10,'rgba(255,50,70,.5)'])}
   if(state==='play'&&P.mode==='blob'&&grateDist(gr,P.x,P.y)<70)txt(gr.heavy?'BLAST GRATE':'GRATE',gr.cx,gr.y0-14,gr.heavy?'#ffb24a':'#c9d2d8',9)}

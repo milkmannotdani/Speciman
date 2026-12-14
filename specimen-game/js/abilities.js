@@ -8,7 +8,7 @@ function updVortex(dt){if(P.vtog&&(P.vm<=.02||P.mode!=='blob'))P.vtog=false;cons
  P.vs=(P.vs||0)-dt;if(P.vs<=0){P.vs=.3;noise(.4,.1,300,'lowpass');tone(70,.35,'sine',.05,55)}
  const pull=(o,cy,str)=>{const dx=P.x-o.x,dy=P.y-cy,d=Math.hypot(dx,dy);if(d>rng||Math.abs(angDiff(Math.atan2(-dy,-dx),a))>.65||!los(P.x,P.y,o.x,cy))return-1;
   const f=(1-d/rng)*900+260;o.vx=(o.vx||0)+dx/d*f*dt*str;o.vy=(o.vy||0)+dy/d*f*dt*str;const v=Math.hypot(o.vx,o.vy);if(v>280){o.vx*=280/v;o.vy*=280/v}return d};
- for(const h of hum){if(h.dead||h===P.host||h.grabbed)continue;const d=pull(h,h.y-5,1);if(d<0)continue;h.vy-=700*dt;h.thrown=true;h.sk=.25;h.stun=Math.max(h.stun,.6);h.flee=3;if(d<P.R+5)eat(h)}
+ for(const h of hum){if(h.dead||h===P.host||h.grabbed)continue;const d=pull(h,h.y-5,1);if(d<0)continue;h.vy-=700*dt;h.thrown=true;h.skt=.25;h.stun=Math.max(h.stun,.6);h.flee=3;if(d<P.R+5)eat(h)}
  for(const b of[...gibs]){if(b.held)continue;const d=pull(b,b.y,1.2);if(d<0)continue;b.rest=false;b.vy-=700*dt;if(d<P.R+5&&b.age>.2)eatGib(b)}
  for(const t of tur){if(t.dead)continue;const d=pull(t,t.y,t.kind==='heli'?.15:.8);if(d<0)continue;t.x+=t.vx*dt*(t.kind==='heli'?0:1);t.y+=t.vy*dt*(t.kind==='heli'?0:1);if(d<P.R+8){if(t.kind==='heli'){t.hp=0}boomDrone(t);P.pulse=1}}
  for(let i=bul.length-1;i>=0;i--){const b=bul[i];if(b.f)continue;const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy);if(d<rng&&Math.abs(angDiff(Math.atan2(-dy,-dx),a))<.65){b.vx+=dx/d*1400*dt;b.vy+=dy/d*1400*dt;if(d<P.R+4){bul.splice(i,1);sparks(P.x,P.y,3)}}}}
